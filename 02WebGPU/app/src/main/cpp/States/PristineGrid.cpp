@@ -2,7 +2,7 @@
 #include <WebGPU/WgpRenderer.h>
 
 #include <States/ComputeParticleEasing.h>
-#include <States/Collada.h>
+#include <States/AnimationCulling.h>
 
 #include "Globals.h"
 #include "InputTouch.h"
@@ -103,7 +103,7 @@ void PristineGrid::OnButton(const Event::MouseButtonEvent& event) {
     }
 
     if(event.button == Event::MouseButtonEvent::BUTTON_RIGHT){
-        m_machine.addStateAtBottom(new Collada(m_machine));
+        m_machine.addStateAtBottom(new AnimationCulling(m_machine));
     }
 }
 

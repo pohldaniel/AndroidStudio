@@ -11,6 +11,7 @@ public:
 	~CollisionNode();
 
 	const glm::mat4& getWorldTransformation() const override;
+	void syncFromPhysics();
 
 	using SceneNode::addChild;
 	void addChild(CollisionNode* node);

@@ -42,14 +42,14 @@ Isometric::Isometric(StateMachine& machine) : State(machine, States::ISOMETRIC),
 
     m_enemy.loadModel("models/EelDog/eel_dog.mdlc");
 
-    AnimationManager::Get().getAnimation("idle").loadAnimation("models/player/idle.anic");
-    AnimationManager::Get().getAnimation("forward").loadAnimation("models/player/forward.anic");
-    AnimationManager::Get().getAnimation("backward").loadAnimation("models/player/backward.anic");
+    AnimationManager::Get().getAnimation("idle").loadAnimation("models/player/idle.anic", "idle");
+    AnimationManager::Get().getAnimation("forward").loadAnimation("models/player/forward.anic", "forward");
+    AnimationManager::Get().getAnimation("backward").loadAnimation("models/player/backward.anic", "backward");
     AnimationManager::Get().getAnimation("backward").shift(8u);
-    AnimationManager::Get().getAnimation("right").loadAnimation("models/player/right.anic");
+    AnimationManager::Get().getAnimation("right").loadAnimation("models/player/right.anic", "right");
     AnimationManager::Get().getAnimation("right").shift(8u);
-    AnimationManager::Get().getAnimation("left").loadAnimation("models/player/left.anic");
-    AnimationManager::Get().getAnimation("death").loadAnimation("models/player/death.anic");
+    AnimationManager::Get().getAnimation("left").loadAnimation("models/player/left.anic", "left");
+    AnimationManager::Get().getAnimation("death").loadAnimation("models/player/death.anic", "death");
 
     m_player.loadModel({"models/player/player.mdlc", "models/player/gun.mdlc"});
     m_player.scale(0.44f, 0.44f, 0.44f);

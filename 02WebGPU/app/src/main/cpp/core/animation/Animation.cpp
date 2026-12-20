@@ -32,9 +32,10 @@ Animation::~Animation() {
 
 }
 
-void Animation::loadAnimation(const std::string& filename) {
+void Animation::loadAnimation(const std::string& filename, const std::string& destName, bool xyzw) {
 	Utils::MdlcIO mdlcIO;
-	mdlcIO.anicToBuffer(filename.c_str(), m_animationName, m_length, m_tracks);
+	mdlcIO.anicToBuffer(filename.c_str(), m_animationName, m_length, m_tracks, xyzw);
+    m_animationName = destName;
 }
 
 void Animation::loadAnimationAssimp(const std::string& filename, const std::string& sourceName, const std::string& destName, unsigned int startTick, unsigned int endTick) {

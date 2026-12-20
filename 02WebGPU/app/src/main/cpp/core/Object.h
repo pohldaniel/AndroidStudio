@@ -73,18 +73,18 @@ public:
 	Object(Object&& rhs) noexcept;
 	Object& operator=(Object&& rhs) noexcept;
 
-	virtual void setScale(float sx, float sy, float sz) const;
-	virtual void setScale(const glm::vec3& scale) const;
-	virtual void setScale(float s) const;
+	virtual void setScale(float sx, float sy, float sz);
+	virtual void setScale(const glm::vec3& scale);
+	virtual void setScale(float s);
 
-	virtual void setPosition(float x, float y, float z) const;
-	virtual void setPosition(const glm::vec3& position) const;
+	virtual void setPosition(float x, float y, float z);
+	virtual void setPosition(const glm::vec3& position);
 
-	virtual void setOrientation(const glm::vec3& axis, float degrees) const;
-	virtual void setOrientation(float degreesX, float degreesY, float degreesZ) const;
-	virtual void setOrientation(const glm::vec3& eulerAngle) const;
-	virtual void setOrientation(const glm::quat& orientation) const;
-	virtual void setOrientation(float x, float y, float z, float w) const;
+	virtual void setOrientation(const glm::vec3& axis, float degrees);
+	virtual void setOrientation(float degreesX, float degreesY, float degreesZ);
+	virtual void setOrientation(const glm::vec3& eulerAngle);
+	virtual void setOrientation(const glm::quat& orientation);
+	virtual void setOrientation(float x, float y, float z, float w);
 
 	virtual void translate(const glm::vec3& trans);
 	virtual void translate(float dx, float dy, float dz);

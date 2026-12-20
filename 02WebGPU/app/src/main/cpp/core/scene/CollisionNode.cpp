@@ -17,7 +17,10 @@ btCollisionObject* CollisionNode::getCollisionObject() const {
 }
 
 const glm::mat4& CollisionNode::getWorldTransformation() const {
+    return SceneNode::getWorldTransformation();
+}
 
+void CollisionNode::syncFromPhysics() {
     const btRigidBody* body = btRigidBody::upcast(m_collisionObject);
 
     btTransform transform;
@@ -32,8 +35,6 @@ const glm::mat4& CollisionNode::getWorldTransformation() const {
 
     btQuaternion quat = transform.getRotation();
     setOrientation(quat.x(), quat.y(), quat.z(), quat.w());
-
-    return SceneNode::getWorldTransformation();
 }
 
 void CollisionNode::setActive(bool active) {

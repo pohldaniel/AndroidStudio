@@ -3,6 +3,7 @@
 #include <string>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <core/BoundingBox.h>
 
 struct BoneDescription {
 	BoneDescription();
@@ -14,4 +15,6 @@ struct BoneDescription {
 	glm::mat4 offsetMatrix;
 	size_t parentIndex;
 	float radius;
+	bool active;
+	BoundingBox boundingBox;
 };

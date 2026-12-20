@@ -1,11 +1,30 @@
 #pragma once
 
 #include <functional>
-
 #include "Animation.h"
-#include "Bone.h"
 
 #define	EPSILON  1e-6f
+
+class StateBone {
+
+public:
+
+	StateBone();
+	virtual ~StateBone() = default;
+
+	virtual StateBone* findChild(const std::string& name, bool recursive) const = 0;
+	virtual const glm::vec3& getPosition() const = 0;
+	virtual const glm::quat& getOrientation() const = 0;
+	virtual const glm::vec3& getScale() const = 0;
+	virtual void setTransform(const glm::vec3& position, const glm::quat& rotation, const glm::vec3& scale) = 0;
+	virtual const std::string& getName() const = 0;
+
+	void setAnimationEnabled(bool enable);
+	bool animationEnabled() const;
+
+private:
+	bool m_animationEnabled;
+};
 
 enum AnimationBlendMode {
 	ABM_LERP = 0
@@ -16,7 +35,7 @@ struct AnimationStateTrack {
 	~AnimationStateTrack();
 
 	const AnimationTrack* m_track;
-	Bone* m_bone;
+	StateBone* m_bone;
 	float m_weight;
 	size_t m_keyFrame;
 
@@ -29,10 +48,10 @@ class AnimationState {
 
 public:
 
-	AnimationState(const Animation& animation, Bone* startBone);
+	AnimationState(const Animation& animation, StateBone* startBone);
 	~AnimationState();
 
-	void setStartBone(Bone* startBone);
+	void setStartBone(StateBone* startBone);
 	void setLooped(bool looped);
 	void setWeight(float weight);
 	void setBlendMode(AnimationBlendMode mode);
@@ -43,11 +62,11 @@ public:
 	const Animation& getAnimation() const;
 	AnimationBlendMode getAnimationBlendMode() const;
 
-	Bone* getStartBone() const;
+	StateBone* getStartBone() const;
 	float getBoneWeight(size_t index) const;
 	float getBoneWeight(const std::string& name) const;
 
-	size_t findTrackIndex(Bone* bone) const;
+	size_t findTrackIndex(StateBone* bone) const;
 	size_t findTrackIndex(const std::string& name) const;
 
 	bool isEnabled() const;
@@ -66,7 +85,7 @@ private:
 
 	std::vector<AnimationStateTrack> m_stateTracks;
 	const Animation& m_animation;
-	Bone* m_startBone;
+	StateBone* m_startBone;
 
 	float m_stateTime;
 	unsigned char m_blendLayer;

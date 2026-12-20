@@ -197,49 +197,49 @@ Object& Object::operator=(Object&& rhs) noexcept {
 	return *this;
 }
 
-void Object::setScale(float sx, float sy, float sz) const {
+void Object::setScale(float sx, float sy, float sz) {
 	m_scale[0] = sx;
 	m_scale[1] = sy;
 	m_scale[2] = sz;
 }
 
-void Object::setScale(const glm::vec3& scale) const {
+void Object::setScale(const glm::vec3& scale) {
 	m_scale = scale;
 }
 
-void Object::setScale(float s) const {
+void Object::setScale(float s) {
 	m_scale[0] = s;
 	m_scale[1] = s;
 	m_scale[2] = s;
 }
 
-void Object::setPosition(float x, float y, float z) const {
+void Object::setPosition(float x, float y, float z) {
 	m_position[0] = x;
 	m_position[1] = y;
 	m_position[2] = z;
 }
 
-void Object::setPosition(const glm::vec3& position) const {
+void Object::setPosition(const glm::vec3& position) {
 	m_position = position;
 }
 
-void Object::setOrientation(const glm::vec3& axis, float degrees) const {
+void Object::setOrientation(const glm::vec3& axis, float degrees) {
 	m_orientation = glm::angleAxis(glm::radians(degrees), axis);
 }
 
-void Object::setOrientation(float pitch, float yaw, float roll) const {
+void Object::setOrientation(float pitch, float yaw, float roll) {
     m_orientation = glm::quat(glm::vec3(glm::radians(pitch), glm::radians(yaw), glm::radians(roll)));
 }
 
-void Object::setOrientation(const glm::vec3& eulerAngle) const {
+void Object::setOrientation(const glm::vec3& eulerAngle) {
 	m_orientation = glm::quat(glm::vec3(glm::radians(eulerAngle[0]), glm::radians(eulerAngle[1]), glm::radians(eulerAngle[2])));
 }
 
-void Object::setOrientation(const glm::quat& orientation) const {
+void Object::setOrientation(const glm::quat& orientation) {
 	m_orientation = orientation;
 }
 
-void Object::setOrientation(float x, float y, float z, float w) const {
+void Object::setOrientation(float x, float y, float z, float w) {
 	m_orientation[0] = x;
 	m_orientation[1] = y;
 	m_orientation[2] = z;

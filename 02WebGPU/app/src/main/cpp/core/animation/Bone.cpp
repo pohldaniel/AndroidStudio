@@ -5,7 +5,7 @@
 
 thread_local glm::mat4 Bone::Transformation;
 
-Bone::Bone() : m_parent(nullptr), m_numChildBones(0u), m_isRootBone(false), m_hasParent(false), m_isDirty(true), m_animationEnabled(true)  {
+Bone::Bone() : StateBone(), m_parent(nullptr), m_numChildBones(0u), m_isRootBone(false), m_hasParent(false), m_isDirty(true)  {
 	m_position = glm::vec3(0.0f, 0.0f, 0.0f);
 	m_scale = glm::vec3(1.0f, 1.0f, 1.0f);
 	m_orientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
@@ -143,10 +143,6 @@ bool Bone::isRootBone() const {
 
 void Bone::setHasParent(bool hasParent) {
 	m_hasParent = hasParent;
-}
-
-bool Bone::animationEnabled() const {
-	return m_animationEnabled;
 }
 
 size_t Bone::getNumChildBones() const {

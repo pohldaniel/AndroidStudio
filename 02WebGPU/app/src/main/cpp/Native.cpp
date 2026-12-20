@@ -37,6 +37,7 @@
 #include <States/ABuffer.h>
 #include <States/ComputeParticleEasing.h>
 #include <States/PristineGrid.h>
+#include <States/AnimationCulling.h>
 
 #include <core/Event.h>
 #include <core/GamePad.h>
@@ -86,6 +87,8 @@ State* recoverState(States crrntStt){
             return new ComputeParticleEasing(*stateMachine);
         case States::PRISTINE_GRID:
             return new PristineGrid(*stateMachine);
+        case States::ANIMATION_CULLING:
+            return new AnimationCulling(*stateMachine);
     }
 }
 
