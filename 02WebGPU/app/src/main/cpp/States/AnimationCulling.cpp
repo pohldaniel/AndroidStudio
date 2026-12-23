@@ -5,7 +5,7 @@
 #include <WebGPU/WgpDebugRenderer.h>
 
 #include <States/PristineGrid.h>
-#include <States/Collada.h>
+#include <States/KinematicCharacter.h>
 
 #include "Globals.h"
 #include "InputTouch.h"
@@ -199,6 +199,6 @@ void AnimationCulling::OnButton(const Event::MouseButtonEvent& event) {
     }
 
     if(event.button == Event::MouseButtonEvent::BUTTON_RIGHT){
-        m_machine.addStateAtBottom(new Collada(m_machine));
+        m_machine.addStateAtBottom(new KinematicCharacter(m_machine));
     }
 }

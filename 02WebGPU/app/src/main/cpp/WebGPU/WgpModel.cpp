@@ -12,11 +12,6 @@ WgpModel::WgpModel(WgpModel&& rhs) noexcept : m_meshes(std::move(rhs.m_meshes)) 
 
 }
 
-void WgpModel::create(const Shape& shape) {
-	m_meshes.emplace_back(shape.getVertexBuffer(), shape.getIndexBuffer());
-	markForDelete();
-}
-
 void WgpModel::create(const ObjModel& model) {
     for (const Mesh* _mesh : model.getMeshes()) {
         const ObjMesh* mesh = static_cast<const ObjMesh*>(_mesh);
@@ -54,6 +49,16 @@ void WgpModel::create(const AnimatedModel& model) {
     }
     markForDelete();
 }
+
+void WgpModel::create(const Shape& shape) {
+	if (!shape.getWeights().empty() && !shape.getJoints().empty()) {
+		m_meshes.emplace_back(shape.getVertexBuffer(), shape.getIndexBuffer(), shape.getWeights(), shape.getJoints(), shape.getStride());
+	}else {
+		m_meshes.emplace_back(shape.getVertexBuffer(), shape.getIndexBuffer());
+	}
+	markForDelete();
+}
+
 
 void WgpModel::create(const std::vector<float>& vertexBuffer, const std::vector<unsigned int>& indexBuffer) {
 	m_meshes.emplace_back(vertexBuffer, indexBuffer);

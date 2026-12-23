@@ -28,15 +28,19 @@ public:
 
 	void rotateY(float degrees);
 	virtual void rotate(float yaw, float pitch);
-	
+	void rotate(float yaw, float pitch, const glm::vec3& target);
+
     void setPosition(float x, float y, float z, bool observe = false);
     void setPosition(const glm::vec3& position, bool observe = false);
     void setRotationSpeed(float rotationSpeed);
 	void setMovingSpeed(float movingSpeed);
+	void setDistance(float distance);
+	void setTarget(const glm::vec3& target);
 
 	float getFar() const;
 	float getNear() const;
 	float getTanFov() const;
+	float getRotationSpeed() const;
 
     const glm::mat4& getViewMatrix() const;
 	const glm::mat4& getInvViewMatrix() const;

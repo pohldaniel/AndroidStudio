@@ -52,13 +52,23 @@ Shape::~Shape() {
 
 void Shape::fromBuffer(const std::vector<float>& vertexBuffer, const std::vector<unsigned int>& indexBuffer, unsigned int stride) {
 	m_stride = stride;
-	
+
 	m_vertexBuffer.reserve(vertexBuffer.size());
 	std::copy(vertexBuffer.begin(), vertexBuffer.end(), std::back_inserter(m_vertexBuffer));
 
 	m_indexBuffer.reserve(indexBuffer.size());
 	std::copy(indexBuffer.begin(), indexBuffer.end(), std::back_inserter(m_indexBuffer));
 	calculateMinMax();
+}
+
+void Shape::fromBuffer(const std::vector<float>& vertexBuffer, const std::vector<unsigned int>& indexBuffer, unsigned int stride, const std::vector<std::array<float, 4>>& weights, const std::vector<std::array<unsigned int, 4>>& joints) {
+	fromBuffer(vertexBuffer, indexBuffer, stride);
+
+	m_weights.reserve(weights.size());
+	std::copy(weights.begin(), weights.end(), std::back_inserter(m_weights));
+
+	m_joints.reserve(weights.size());
+	std::copy(joints.begin(), joints.end(), std::back_inserter(m_joints));
 }
 
 void Shape::buildCube(const std::array<float, 3>& position, const std::array<float, 3>& size, unsigned int uResolution, unsigned int vResolution, bool generateTexels, bool generateNormals, bool generateTangents) {
@@ -134,6 +144,14 @@ const std::vector<unsigned int>& Shape::getIndexBuffer() const {
 	return m_indexBuffer;
 }
 
+const std::vector<std::array<unsigned int, 4>>& Shape::getJoints() const {
+	return m_joints;
+}
+
+const std::vector<std::array<float, 4>>& Shape::getWeights() const {
+	return m_weights;
+}
+
 unsigned int Shape::getStride() const {
 	return m_stride;
 }
@@ -152,6 +170,14 @@ std::vector<float>& Shape::vertexBuffer() const {
 
 std::vector<unsigned int>& Shape::indexBuffer() const {
 	return m_indexBuffer;
+}
+
+std::vector<std::array<unsigned int, 4>>& Shape::joints() const {
+	return m_joints;
+}
+
+std::vector<std::array<float, 4>>& Shape::weights() const {
+	return m_weights;
 }
 
 void Shape::flatShading() {

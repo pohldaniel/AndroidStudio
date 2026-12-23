@@ -39,7 +39,6 @@ public:
 
     void init();
     float(&getViewProjection())[16];
-    void toggleWireframe();
 
     void OnBoundingBox(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color);
     void addLine(const std::array<float, 3>& from, const std::array<float, 3>& to, const std::array<float, 4>& color);
@@ -48,6 +47,11 @@ public:
     template <typename V, typename = IsVec3Like<V>>
     void addLine(const V& from, const V& to, const std::array<float, 4>& color) {
         addLine({from.x, from.y, from.z}, {to.x, to.y, to.z}, color);
+    }
+
+    template <typename V, typename C, typename = IsVec3Like<V>, typename = IsVec4Like<C>>
+    void addLine(const V& from, const V& to, const C& color) {
+        addLine({from.x, from.y, from.z}, {to.x, to.y, to.z}, {color.x, color.y, color.z, color.w});
     }
 
     template <typename V, typename = IsVec3Like<V>>

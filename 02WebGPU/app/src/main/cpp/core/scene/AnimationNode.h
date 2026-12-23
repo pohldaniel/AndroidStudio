@@ -26,6 +26,7 @@ public:
 	const glm::mat4* getSkinMatrices() const;
 	unsigned short getNumBones() const;
 	void setUpdateSilent(bool updateSilent);
+	BoneNode* getRootBone();
 
 protected:
 

@@ -59,6 +59,14 @@ namespace Utils {
 			sizeof(unsigned)
 	};
 
+	struct GeometryDesc {
+		float lodDistance;
+		unsigned vbRef;
+		unsigned ibRef;
+		unsigned drawStart;
+		unsigned drawCount;
+	};
+
 	struct membuf : std::streambuf {
 		membuf(char* base, std::size_t size) {
 			this->setg(base, base, base + size);
@@ -91,5 +99,13 @@ namespace Utils {
 
 	struct Umd2IO {
 		void umd2ToBuffer(const char* path, std::array<float, 3> scale, std::vector<float>& vertexBuffer, std::vector<unsigned int>& indexBuffer, uint32_t& stride, std::vector<std::array<float, 4>>& weights, std::vector<std::array<unsigned int, 4>>& joints, std::vector<BoneDescription>& boneDescriptions, BoundingBox& boundingBox);
+	};
+
+	struct MdlIO {
+		void mdlToBuffer(const char* filename, float scale, std::vector<float>& vertexBufferOut, std::vector<unsigned int>& indexBufferOut);
+		void mdlToBuffer(const char* filename, std::array<float, 3> scale, std::vector<float>& vertexBufferOut, std::vector<unsigned int>& indexBufferOut);
+
+		void mdlToBuffer(const char* path, float scale, std::vector<float>& vertexBuffer, std::vector<unsigned int>& indexBuffer, std::vector<std::array<float, 4>>& weights, std::vector<std::array<unsigned int, 4>>& joints, std::vector<std::vector<GeometryDesc>>& geomDescs, std::vector<BoneDescription>& boneDescriptions, BoundingBox& boundingBox);
+		void mdlToBuffer(const char* path, std::array<float, 3> scale, std::vector<float>& vertexBuffer, std::vector<unsigned int>& indexBuffer, std::vector<std::array<float, 4>>& weights, std::vector<std::array<unsigned int, 4>>& joints, std::vector<std::vector<GeometryDesc>>& geomDescs, std::vector<BoneDescription>& boneDescriptions, BoundingBox& boundingBox);
 	};
 }

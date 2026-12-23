@@ -38,6 +38,7 @@
 #include <States/ComputeParticleEasing.h>
 #include <States/PristineGrid.h>
 #include <States/AnimationCulling.h>
+#include <States/KinematicCharacter.h>
 
 #include <core/Event.h>
 #include <core/GamePad.h>
@@ -89,6 +90,8 @@ State* recoverState(States crrntStt){
             return new PristineGrid(*stateMachine);
         case States::ANIMATION_CULLING:
             return new AnimationCulling(*stateMachine);
+        case States::KINEMATIC_CHARACTER:
+            return new KinematicCharacter(*stateMachine);
     }
 }
 

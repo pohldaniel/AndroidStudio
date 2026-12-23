@@ -15,11 +15,20 @@ AndroidGamepad* AndroidGamepad::s_Players[4] = { nullptr, nullptr, nullptr, null
 AndroidGamepad::AndroidGamepad() {
     m_playerIndex = -1;
     m_deviceId = -1;
-    m_pCurrButtonStates = m_buttonStates[0];
+    /*m_pCurrButtonStates = m_buttonStates[0];
     m_pPrevButtonStates = m_buttonStates[1];
 
     memset(m_pCurrButtonStates, false, 21);
-    memset(m_pPrevButtonStates, false, 21);
+    memset(m_pPrevButtonStates, false, 21);*/
+    m_pCurrButtonStates = m_buttonStates[0];
+    m_pPrevButtonStates = m_buttonStates[1];
+
+    for (int i = 0; i < 21; ++i) {
+        m_pCurrButtonStates[i].store(false, std::memory_order_relaxed);
+        m_pPrevButtonStates[i].store(false, std::memory_order_relaxed);
+        m_pressedLatch[i].store(false, std::memory_order_relaxed);
+        m_framePressed[i] = false;
+    }
 
     m_connected = false;
     m_leftStickX = 0.0f;
@@ -32,10 +41,34 @@ AndroidGamepad::AndroidGamepad() {
 }
 
 void AndroidGamepad::update(){
-    bool* pTempGamePadStates = m_pPrevButtonStates;
+    /*bool* pTempGamePadStates = m_pPrevButtonStates;
     m_pPrevButtonStates = m_pCurrButtonStates;
     m_pCurrButtonStates = pTempGamePadStates;
     memcpy(m_pCurrButtonStates, m_pPrevButtonStates, 21);
+    for (size_t i = 0; i < MAX_BUTTONS; ++i) {
+        m_currDown[i] = m_rawDown[i].load(std::memory_order_relaxed);
+
+        // exchange(false) liest den Latch aus UND setzt ihn in einem Schritt wieder auf false
+        m_framePressed[i] = m_pressedLatch[i].exchange(false, std::memory_order_relaxed);
+    }
+    std::atomic<bool>* pTempGamePadStates = m_pPrevButtonStates;
+    m_pPrevButtonStates = m_pCurrButtonStates;
+    m_pCurrButtonStates = pTempGamePadStates;
+
+    for (int i = 0; i < 21; ++i) {
+        bool curr = m_pPrevButtonStates[i].load(std::memory_order_relaxed);
+        m_pCurrButtonStates[i].store(curr, std::memory_order_relaxed);
+    }*/
+
+    std::atomic<bool>* pTempGamePadStates = m_pPrevButtonStates;
+    m_pPrevButtonStates = m_pCurrButtonStates;
+    m_pCurrButtonStates = pTempGamePadStates;
+
+    for (int i = 0; i < 21; ++i) {
+        bool curr = m_pPrevButtonStates[i].load(std::memory_order_relaxed);
+        m_pCurrButtonStates[i].store(curr, std::memory_order_relaxed);
+        m_framePressed[i] = m_pressedLatch[i].exchange(false, std::memory_order_relaxed);
+    }
 }
 
 void AndroidGamepad::setVibration(float leftMotor, float rightMotor) {
@@ -84,11 +117,19 @@ float AndroidGamepad::getRightTrigger() const {
 }
 
 bool AndroidGamepad::buttonPressed(GamepadButton button) const {
-    return m_pCurrButtonStates[button] && !m_pPrevButtonStates[button];
+    if (button < 0 || button >= 21) return false;
+
+    bool edgeDetected = m_pCurrButtonStates[button].load(std::memory_order_relaxed) &&
+                        !m_pPrevButtonStates[button].load(std::memory_order_relaxed);
+
+    return m_framePressed[button] || edgeDetected;
 }
 
 bool AndroidGamepad::buttonDown(GamepadButton button) const {
-    return m_pCurrButtonStates[button];
+    //if (button < 0 || button >= MAX_BUTTONS) return false;
+    //return m_currDown[button];
+    if (button < 0 || button >= 21) return false;
+    return m_pCurrButtonStates[button].load(std::memory_order_relaxed);
 }
 
 bool AndroidGamepad::buttonUp(GamepadButton button) const {
@@ -144,7 +185,16 @@ void AndroidGamepad::setDeviceId(int deviceId){
 }
 
 void AndroidGamepad::setButtonState(GamepadButton button, bool isPressed) {
-    m_pCurrButtonStates[button] = isPressed;
+    //m_pCurrButtonStates[button] = isPressed;
+    if (button < 0 || button >= 21) return;
+
+    // Setzt den aktuellen Zustand und gibt den vorherigen atomar zurück
+    bool wasDown = m_pCurrButtonStates[button].exchange(isPressed, std::memory_order_relaxed);
+
+    // Wenn der Button gerade neu gedrückt wurde, im Latch merken
+    if (isPressed && !wasDown) {
+        m_pressedLatch[button].store(true, std::memory_order_relaxed);
+    }
 }
 
 void AndroidGamepad::reset() {

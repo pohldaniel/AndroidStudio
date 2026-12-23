@@ -132,8 +132,6 @@ void Physics::preStep(btScalar timeStep) {
 
 void Physics::stepSimulation(btScalar timeStep){
 	int numSimSteps = DynamicsWorld->stepSimulation(timeStep, MAX_SIMULATION_SUBSTEPS, timeStep);
-
-	//std::cout << "OBJECTS: " << DynamicsWorld->getNumCollisionObjects() << std::endl;
 }
 
 void Physics::postStep(btScalar timeStep) {
@@ -578,7 +576,7 @@ btVector3 Physics::VectorFrom(const glm::vec3& vector) {
 }
 
 btQuaternion Physics::QuaternionFrom(const glm::quat& quaternion) {
-	return btQuaternion(quaternion[0], quaternion[1], quaternion[2], quaternion[3]);
+	return btQuaternion(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
 }
 
 btDiscreteDynamicsWorld* Physics::GetDynamicsWorld() {

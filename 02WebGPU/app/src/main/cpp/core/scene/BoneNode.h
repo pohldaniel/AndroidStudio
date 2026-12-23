@@ -18,6 +18,7 @@ public:
 	const glm::quat& getOrientation() const override;
 	const glm::vec3& getScale() const override;
 	const std::string& getName() const override;
+	StateBone* findChild(const std::string& name, bool recursive) const override;
 
 	void countChildBones();
 	void setIsRootBone(bool rootBone);
@@ -31,7 +32,6 @@ public:
 protected:
 
 	void OnTransformChanged() override;
-	StateBone* findChild(const std::string& name, bool recursive) const override;
 
 private:
 

@@ -31,13 +31,13 @@ public class MainActivity extends AppCompatActivity implements InputManager.Inpu
             /*"A Buffer",*/
             "Easing",
             "Pristine Grid",
-            "Animation Culling"
+            "Animation Culling",
+            "Kinematic Character"
     };
     private View view;
     @Keep
     private GamepadManager gamepadManager;
     private static int CurrentStateIndex = 0;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

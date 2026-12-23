@@ -66,7 +66,14 @@ const glm::vec3& SceneNode::getWorldScale(bool update) const {
 }
 
 const glm::quat& SceneNode::getWorldOrientation(bool update) const {
-	if (update)
-		WorldOrientation = glm::quat_cast(getWorldTransformation());
+	if (update) {
+		glm::mat4 worldMat = getWorldTransformation();
+		glm::mat3 rotMat(
+				glm::normalize(glm::vec3(worldMat[0])),
+				glm::normalize(glm::vec3(worldMat[1])),
+				glm::normalize(glm::vec3(worldMat[2]))
+		);
+		WorldOrientation = glm::quat_cast(rotMat);
+	}
 	return WorldOrientation;
 }

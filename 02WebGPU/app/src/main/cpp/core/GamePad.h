@@ -108,9 +108,22 @@ private:
 	float m_leftTrigger;
 	float m_rightTrigger;
 
-	bool m_buttonStates[2][21];
-    bool* m_pCurrButtonStates;
-	bool* m_pPrevButtonStates;
+	//bool m_buttonStates[2][21];
+   // bool* m_pCurrButtonStates;
+	//bool* m_pPrevButtonStates;
+	static constexpr size_t MAX_BUTTONS = 21;
+	std::atomic<bool> m_buttonStates[2][21];
+	std::atomic<bool>* m_pCurrButtonStates;
+	std::atomic<bool>* m_pPrevButtonStates;
+
+	std::atomic<bool> m_pressedLatch[21];
+	bool m_framePressed[21];
+
+	/*std::array<std::atomic<bool>, MAX_BUTTONS> m_rawDown{};
+	std::array<std::atomic<bool>, MAX_BUTTONS> m_pressedLatch{};
+	std::array<bool, MAX_BUTTONS> m_currDown{};
+	std::array<bool, MAX_BUTTONS> m_framePressed{};*/
+
 	int m_playerIndex;
     bool m_connected;
     int m_deviceId;
