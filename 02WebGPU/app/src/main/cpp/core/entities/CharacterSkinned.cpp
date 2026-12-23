@@ -2,8 +2,6 @@
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-//#include <Mouse.h>
-//#include <Keyboard.h>
 #include <scene/AnimationNode.h>
 #include <BinaryIO.h>
 
@@ -16,9 +14,9 @@ CharacterSkinned::CharacterSkinned(const AnimatedModel& ainamtedModel, const Sha
 	m_weaponActionState(Weapon_Invalid),
 	m_comboAnimsIdx(0),
     m_weaponDmgState(WeaponDmg_OFF),
-    m_characterTriggerResultWeapon(m_damageTimer)
-	{
+    m_characterTriggerResultWeapon(m_damageTimer) {
 
+	m_damageTimer.offsetBegin(500u);
 	m_weaponComboAnim.push_back("girl_slash_1");
 	m_weaponComboAnim.push_back("girl_slash_2");
 	m_weaponComboAnim.push_back("girl_slash_3");
@@ -127,7 +125,7 @@ void CharacterSkinned::fixedUpdate(float fdt) {
 			
 			if (result.distance > 0.7f) {
 				m_animationController->playExclusive("girl_jump_loop", 0, true, 0.2f);
-			}else if (result.body == NULL){
+			}else if (result.body == nullptr){
 
 			}
 		}
