@@ -1,7 +1,7 @@
 #include "WebGPU/WgpContext.h"
 #include "States/StateMachine.h"
 #include "core/GamePad.h"
-#include "DeltaClock.h"
+#include "Clock.h"
 #include "Globals.h"
 #include "InputTouch.h"
 #include "RenderThread.h"
@@ -116,12 +116,15 @@ void RenderThread::threadLoop() {
         }
         localFrameEvents.clear();
 
-        float dt = deltaClock.ReadDelta();
+        dt = deltaClock.resetSec();
+        if (dt > MAX_DELTA_TIME) {
+            dt = MAX_DELTA_TIME;
+        }
 
-        m_accumulator = dt > FIXED_STEP * 2.0f ? m_accumulator + FIXED_STEP: m_accumulator + dt;
+        m_accumulator += dt;
 
-        while(m_accumulator >= FIXED_STEP) {
-            deltaClock.fdt = FIXED_STEP;
+        while (m_accumulator >= FIXED_STEP) {
+            fdt = FIXED_STEP;
             stateMachine.fixedUpdate();
             m_accumulator -= FIXED_STEP;
         }

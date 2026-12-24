@@ -8,7 +8,6 @@
 
 #include "Globals.h"
 #include "InputTouch.h"
-#include "DeltaClock.h"
 #include "KinematicCharacter.h"
 #include "BinaryIO.h"
 #include "GamePad.h"
@@ -187,8 +186,6 @@ KinematicCharacter::KinematicCharacter(StateMachine& machine) : State(machine, S
 }
 
 KinematicCharacter::~KinematicCharacter() {
-    AnimatedEntity::DestroySkinBuffer();
-
     wgpuBindGroupRelease(m_bindGroup);
     m_bindGroup = nullptr;
 
@@ -231,7 +228,14 @@ KinematicCharacter::~KinematicCharacter() {
     delete m_lift;
 
     Physics::DeleteAllCollisionObjects();
-    WorkQueue::Shutdown();
+}
+
+void KinematicCharacter::OnCleanSate() {
+    if (m_cleanState) {
+        WorkQueue::Shutdown();
+        AnimatedEntity::DestroySkinBuffer();
+        m_cleanState = false;
+    }
 }
 
 void KinematicCharacter::fixedUpdate() {
@@ -419,6 +423,7 @@ void KinematicCharacter::OnButton(const Event::MouseButtonEvent& event) {
     }
 
     if(event.button == Event::MouseButtonEvent::BUTTON_RIGHT){
+        m_cleanState = true;
         m_machine.addStateAtBottom(new Collada(m_machine));
     }
 }

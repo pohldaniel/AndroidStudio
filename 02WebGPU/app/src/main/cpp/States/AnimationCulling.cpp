@@ -9,7 +9,6 @@
 
 #include "Globals.h"
 #include "InputTouch.h"
-#include "DeltaClock.h"
 #include "AnimationCulling.h"
 
 AnimationCulling::AnimationCulling(StateMachine& machine) : State(machine, States::ANIMATION_CULLING){
@@ -95,12 +94,17 @@ AnimationCulling::AnimationCulling(StateMachine& machine) : State(machine, State
 
 AnimationCulling::~AnimationCulling() {
     m_uniformBuffer.markForDelete();
-
     delete m_scene;
     delete m_octree;
+}
 
-    WgpDebugRenderer::Get().shutDown();
-    WorkQueue::Shutdown();
+void AnimationCulling::OnCleanSate() {
+    if (m_cleanState) {
+        WgpDebugRenderer::Get().shutDown();
+        WorkQueue::Shutdown();
+        AnimatedEntity::DestroySkinBuffer();
+        m_cleanState = false;
+    }
 }
 
 void AnimationCulling::fixedUpdate() {
@@ -195,6 +199,7 @@ void AnimationCulling::OnButton(const Event::MouseButtonEvent& event) {
     m_isRunning = false;
 
     if(event.button == Event::MouseButtonEvent::BUTTON_LEFT){
+        m_cleanState = true;
         m_machine.addStateAtBottom(new PristineGrid(m_machine));
     }
 

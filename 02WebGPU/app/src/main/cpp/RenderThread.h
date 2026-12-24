@@ -6,14 +6,14 @@
 #include <atomic>
 #include <android/native_window.h>
 
-class DeltaClock;
+class Clock;
 class StateMachine;
 
 class RenderThread {
 
 public:
 
-    RenderThread(const DeltaClock& deltaClock, StateMachine& stateMachine) :
+    RenderThread(Clock& deltaClock, float& dt, float& fdt, StateMachine& stateMachine) :
     m_renderThread(),
     m_mutex(),
     m_running(false),
@@ -24,6 +24,8 @@ public:
     m_window(nullptr),
     m_accumulator(0.0f),
     deltaClock(deltaClock),
+    dt(dt),
+    fdt(fdt),
     stateMachine(stateMachine){
 
     }
@@ -55,6 +57,8 @@ private:
     std::atomic<ANativeWindow*> m_window;
     float m_accumulator;
 
-    const DeltaClock& deltaClock;
+    Clock& deltaClock;
+    float& dt;
+    float& fdt;
     StateMachine& stateMachine;
 };

@@ -7,7 +7,6 @@
 
 #include "Globals.h"
 #include "InputTouch.h"
-#include "DeltaClock.h"
 #include "ComputeParticleEasing.h"
 
 ComputeParticleEasing::ComputeParticleEasing(StateMachine& machine) : State(machine, States::COMPUTE_PARTICLE_EASING){
@@ -238,7 +237,7 @@ float ComputeParticleEasing::random_float(){
 }
 
 void ComputeParticleEasing::initParticle() {
-    const float current_time = Clock();
+    const float current_time =  Globals::clock.getElapsedTimeSec();
     for (uint32_t i = 0; i < (uint32_t)PARTICLE_NUM_EASING; ++i) {
         const float life = random_float() * 8000.0f + 2000.0f;
         const float age = random_float() * life;

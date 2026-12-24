@@ -93,6 +93,7 @@ public:
 	virtual void update() = 0;
 	virtual void render() = 0;
 	virtual void resize(int deltaW, int deltaH) {};
+	virtual void OnCleanSate() {};
 
 	bool isRunning() const;
 	bool isActive() const;
@@ -102,6 +103,7 @@ protected:
 
 	bool m_isRunning = true;
 	bool m_isActive = true;
+	bool m_cleanState = false;
 };
 
 template<typename T>

@@ -6,7 +6,6 @@
 
 #include "Globals.h"
 #include "InputTouch.h"
-#include "DeltaClock.h"
 #include "PristineGrid.h"
 
 PristineGrid::PristineGrid(StateMachine& machine) : State(machine, States::PRISTINE_GRID){

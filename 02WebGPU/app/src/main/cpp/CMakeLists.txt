@@ -65,8 +65,8 @@ add_subdirectory(Sound)
 add_subdirectory(Video)
 add_subdirectory(Physics)
 
-add_library(native SHARED BulletStore.cpp Native.cpp InputTouch.cpp DeltaClock.cpp RenderThread.cpp AssetIO.cpp)
-target_include_directories(native PRIVATE AABB.h BulletStore.h InputTouch.h DeltaClock.h RenderThread.h AssetIO.h)
+add_library(native SHARED BulletStore.cpp Native.cpp InputTouch.cpp RenderThread.cpp AssetIO.cpp)
+target_include_directories(native PRIVATE AABB.h BulletStore.h InputTouch.h Clock.h RenderThread.h AssetIO.h)
 target_link_libraries(native core shape states webgpu nuklear sound video physics avformat avcodec swresample swscale avutil freeimage assimp openal oboe daisysp bulletcollision bulletdynamics linearmath wgpu zlib android log)
 
 target_include_directories(webgpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Shape")

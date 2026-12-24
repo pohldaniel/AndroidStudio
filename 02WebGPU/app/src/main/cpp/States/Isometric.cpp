@@ -20,7 +20,6 @@
 #include "Isometric.h"
 #include "Logging.h"
 #include "Globals.h"
-#include "DeltaClock.h"
 
 Isometric::Isometric(StateMachine& machine) : State(machine, States::ISOMETRIC), m_bulletStore(&m_threadPool), m_threadPool(4){
     wgpSetSurfaceDepthFormat(WGPUTextureFormat::WGPUTextureFormat_Depth24Plus);
@@ -350,13 +349,13 @@ void Isometric::fixedUpdate() {
 void Isometric::update() {
 	nkUpdateInput(0, 0, false, false, 0.0f);
     IGamePad* gamePad = AndroidGamepad::GetPlayer();
-    if (!m_isDeath && ((gamePad && gamePad->buttonDown(GamepadButton::GAMEPAD_RIGHT_SHOULDER)) || m_rotationButtonResult.buttonDown) && (lastFireTime + 0.1f) < Clock()) {
+    if (!m_isDeath && ((gamePad && gamePad->buttonDown(GamepadButton::GAMEPAD_RIGHT_SHOULDER)) || m_rotationButtonResult.buttonDown) && (lastFireTime + 0.1f) < Globals::clock.getElapsedTimeSec()) {
         const glm::quat midOri = m_player.getOrientation();
         const glm::mat4 playerModelTransform = m_player.getWorldTransformation();
         const glm::vec3 projectileSpawnPoint = playerModelTransform * glm::vec4(-20.0f * 0.01f, 120.0f * 0.01f, 100.0f * 0.01f, 1.0f);
 
         m_bulletStore.createBullets(projectileSpawnPoint, midOri, m_spreadAmount);
-        lastFireTime = Clock();
+        lastFireTime = Globals::clock.getElapsedTimeSec();
         m_fire.play("sounds/shooting_one.wav");
         resetMuzzle();
     }
@@ -535,7 +534,7 @@ void Isometric::update() {
     m_wiggly.nosePos[0] = 1.0f ;
     m_wiggly.nosePos[1] = 120.0f * 0.0044f ;
     m_wiggly.nosePos[2] = -2.0f ;
-    m_wiggly.time = Clock();
+    m_wiggly.time = Globals::clock.getElapsedTimeSec();
     wgpuQueueWriteBuffer(wgpContext.queue, m_wigglyBuffer.getBuffer(), 0, &m_wiggly, sizeof(Wiggly));
 
     wgpuQueueWriteBuffer(wgpContext.queue, m_rotationBuffer.getBuffer(), 0u, m_bulletStore.m_rots.data(), m_bulletStore.m_rots.size() * sizeof(glm::vec4));

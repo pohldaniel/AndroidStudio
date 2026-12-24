@@ -6,7 +6,6 @@
 
 #include "Globals.h"
 #include "InputTouch.h"
-#include "DeltaClock.h"
 #include "ABuffer.h"
 
 ABuffer::ABuffer(StateMachine& machine) : State(machine, States::ABUFFER){

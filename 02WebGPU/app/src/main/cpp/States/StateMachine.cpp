@@ -13,6 +13,7 @@ void StateMachine::fixedUpdate() {
 
 void StateMachine::popState(){
     if (!m_states.top()->isRunning()) {
+		m_states.top()->OnCleanSate();
         States state = m_states.top()->getCurrentState();
         delete m_states.top();
         m_states.pop();

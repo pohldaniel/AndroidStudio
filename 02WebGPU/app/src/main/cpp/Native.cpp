@@ -47,12 +47,14 @@
 #include <Sound/AudioDecoder.h>
 #include <Sound/OpenALPlayer.h>
 
-#include "DeltaClock.h"
+#include "Clock.h"
 #include "Logging.h"
 
-DeltaClock DeltaClock;
+Clock DeltaClock;
+float dt = 0.0f, fdt = 0.0f;
 RenderThread* renderThread = nullptr;
 StateMachine* stateMachine= nullptr;
+Clock Globals::clock = Clock();
 std::unique_ptr<Physics> Globals::physics = nullptr;
 States currentState = States::COLLADA;
 std::vector<TouchEvent> TouchEventQueue;
@@ -102,7 +104,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_wgpInit(
     Globals::physics = std::make_unique<Physics>();
 
     wgpInit();
-    stateMachine = new StateMachine( DeltaClock.ReadDelta(), DeltaClock.ReadFixedDelta());
+    stateMachine = new StateMachine( dt, fdt);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_initStates(JNIEnv* env, jclass clazz){
@@ -141,10 +143,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_onResize
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_start(JNIEnv* env, jclass clazz, jobject surface) {
+    DeltaClock.reset();
     if (renderThread == nullptr) {
-        DeltaClock.SetMaxDelta(0.05f);
-        DeltaClock.Reset();
-        renderThread = new RenderThread(DeltaClock, *stateMachine);
+        renderThread = new RenderThread(DeltaClock, dt, fdt, *stateMachine);
         renderThread->start();
     }
     renderThread->setWindow(ANativeWindow_fromSurface(env, surface));

@@ -30,6 +30,7 @@ public:
     void OnPostDraw();
 
     void OnButton(const Event::MouseButtonEvent& event) override;
+    void OnCleanSate() override;
     void resize(int deltaW, int deltaH) override;
 
 private:

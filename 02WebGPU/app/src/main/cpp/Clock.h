@@ -1,7 +1,7 @@
 #pragma once
 #include <chrono>
 
-class ClockNew {
+class Clock {
 
 public:
 

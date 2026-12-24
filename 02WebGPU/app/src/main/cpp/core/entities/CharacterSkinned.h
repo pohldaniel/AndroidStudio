@@ -46,13 +46,13 @@ class CharacterSkinned : public Character {
 		unsigned m_input;
 
 		unsigned m_holdTime;
-		ClockNew m_queTimer;
+		Clock m_queTimer;
 	};
 
 	struct CharacterTriggerCallbackWeapon : public btCollisionWorld::ContactResultCallback {
-		CharacterTriggerCallbackWeapon(ClockNew& timer) : damageTimer(timer) {}
+		CharacterTriggerCallbackWeapon(Clock& timer) : damageTimer(timer) {}
 		btScalar addSingleResult(btManifoldPoint& cp, const btCollisionObjectWrapper* colObj0Wrap, int partId0, int index0, const btCollisionObjectWrapper* colObj1Wrap, int partId1, int index1) override;
-		ClockNew& damageTimer;
+		Clock& damageTimer;
 	};
 
 
@@ -87,5 +87,5 @@ private:
 	ShapeNode* m_sword;
 	CharacterTriggerCallbackWeapon m_characterTriggerResultWeapon;
 	btRigidBody* m_swordBody;
-	ClockNew m_damageTimer;
+	Clock m_damageTimer;
 };

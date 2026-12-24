@@ -7,6 +7,9 @@ DebugDrawer::DebugDrawer() : m_debugMode(btIDebugDraw::DBG_DrawWireframe), m_wir
 }
 
 void DebugDrawer::init() {
+    if (m_trianglePipeline)
+        return;
+
     initPipelines();
     std::fill(std::begin(m_viewProjection), std::end(m_viewProjection), 0.0f);
 }
