@@ -16,7 +16,7 @@ Character::Character(const AnimatedModel& ainamtedModel, Lift* lift, Camera& cam
 	m_jumpStarted(false),
 	camera(camera) {
 
-	m_kinematicController = new KinematicCharacterController(nullptr, Physics::collisiontypes::CHARACTER, Physics::collisiontypes::FLOOR);
+	m_kinematicController = new KinematicCharacterController(nullptr, BltContext::CollisionTypes::CHARACTER, BltContext::CollisionTypes::FLOOR);
 	m_kinematicController->setUserPointer(this);
 	m_lift = lift;
 }
@@ -95,8 +95,7 @@ void Character::fixedUpdate(float fdt) {
 			const float maxDistance = 50.0f;
 			const float segmentDistance = 10.01f;
 			PhysicsRaycastResult result;
-			const glm::vec3& pos  = getPosition();
-			Physics::RaycastSingleSegmented(result, {pos[0], pos[1], pos[2]}, {0.0f, -1.0f,  0.0f}, maxDistance, segmentDistance, Physics::collisiontypes::RAY, Physics::collisiontypes::FLOOR);
+			bltContext.raycastSingleSegmented(result, BltContext::VectorFrom(getPosition()), {0.0f, -1.0f,  0.0f}, maxDistance, segmentDistance, BltContext::CollisionTypes::RAY, BltContext::CollisionTypes::FLOOR);
 
 			if (result.distance > 0.7f) {
 				m_animationController->playExclusive("beta_jump_loop", 0, true, 0.2f);
@@ -152,12 +151,12 @@ void Character::processCollision() {
 }
 
 void Character::handleCollision(btCollisionObject* collisionObject) {
-	Physics::GetDynamicsWorld()->contactPairTest(m_kinematicController->getPairCachingGhostObject(), collisionObject, m_characterTriggerResult);
+	bltContext.dynamicsWorld->contactPairTest(m_kinematicController->getPairCachingGhostObject(), collisionObject, m_characterTriggerResult);
 }
 
 void Character::handleCollisionButton(btCollisionObject* collisionObject) {
 	m_characterTriggerResultButton.currentCollision = std::make_pair(nullptr, nullptr);
-	Physics::GetDynamicsWorld()->contactPairTest(m_kinematicController->getPairCachingGhostObject(), collisionObject, m_characterTriggerResultButton);
+	bltContext.dynamicsWorld->contactPairTest(m_kinematicController->getPairCachingGhostObject(), collisionObject, m_characterTriggerResultButton);
 }
 
 void Character::handleCollisionWeapon(btCollisionObject* collisionObject) {

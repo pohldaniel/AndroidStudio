@@ -65,12 +65,12 @@ void Lift::fixedUpdate(float fdt){
 			setTransitionCompleted(LIFT_STATE_FINISH);
 		}
 		m_shapeNodeLift->setPosition(newPos);
-		m_collisionObjectLift->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(newPos)));
+		m_collisionObjectLift->setWorldTransform(BltContext::BtTransform(newPos));
 
 		glm::vec3 buttonPos = (newPos - oldPos) + m_shapeNodeButton->getPosition();
 		m_shapeNodeButton->setPosition(buttonPos);
-		m_collisionObjectButton->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(buttonPos)));
-		m_collisionObjectLiftTrigger->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(buttonPos)));
+		m_collisionObjectButton->setWorldTransform(BltContext::BtTransform(buttonPos));
+		m_collisionObjectLiftTrigger->setWorldTransform(BltContext::BtTransform(buttonPos));
 	}else if (m_liftState == LIFT_STATE_MOVETO_START){
 		glm::vec3 curDistance = m_initialPosition - liftPos;
 		float dist = glm::length(curDistance);
@@ -90,12 +90,12 @@ void Lift::fixedUpdate(float fdt){
 		}
 
 		m_shapeNodeLift->setPosition(newPos);
-		m_collisionObjectLift->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(newPos)));
+		m_collisionObjectLift->setWorldTransform(BltContext::BtTransform(newPos));
 
 		glm::vec3 buttonPos = (newPos - oldPos) + m_shapeNodeButton->getPosition();
 		m_shapeNodeButton->setPosition(buttonPos);
-		m_collisionObjectButton->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(buttonPos)));
-		m_collisionObjectLiftTrigger->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(buttonPos)));
+		m_collisionObjectButton->setWorldTransform(BltContext::BtTransform(buttonPos));
+		m_collisionObjectLiftTrigger->setWorldTransform(BltContext::BtTransform(buttonPos));
 	}
 
 	// reenable button

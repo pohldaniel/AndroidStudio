@@ -33,16 +33,16 @@ CharacterSkinned::CharacterSkinned(const AnimatedModel& ainamtedModel, const Sha
 	m_swordLocatorNode->addChild(m_sword);
 
 	glm::vec3 offset = m_swordLocatorNode->getWorldOrientation() * glm::vec3(0.0f, 0.0f, -0.65f);
-	m_swordBody = Physics::AddRigidBody(
-		0.0f,
-		Physics::BtTransform(
-			Physics::VectorFrom(m_swordLocatorNode->getWorldPosition() + offset),
-			Physics::QuaternionFrom(m_swordLocatorNode->getWorldOrientation(false))
-		),
-		new btBoxShape(btVector3(0.25f, 0.15f, 1.2f) * 0.5f),
-		Physics::collisiontypes::SWORD,
-		Physics::collisiontypes::DUMMY,
-		btCollisionObject::CF_KINEMATIC_OBJECT | btCollisionObject::CF_NO_CONTACT_RESPONSE
+	m_swordBody = bltContext.addRigidBody(
+			0.0f,
+			BltContext::BtTransform(
+					m_swordLocatorNode->getWorldPosition() + offset,
+					m_swordLocatorNode->getWorldOrientation(false)
+			),
+			new btBoxShape(btVector3(0.25f, 0.15f, 1.2f) * 0.5f),
+			BltContext::CollisionTypes::SWORD,
+			BltContext::CollisionTypes::DUMMY,
+			btCollisionObject::CF_KINEMATIC_OBJECT | btCollisionObject::CF_NO_CONTACT_RESPONSE
 	);
 	m_swordBody->forceActivationState(DISABLE_DEACTIVATION);
 	m_swordBody->setUserPointer(this);
@@ -120,8 +120,7 @@ void CharacterSkinned::fixedUpdate(float fdt) {
 			const float maxDistance = 50.0f;
 			const float segmentDistance = 10.01f;
 			PhysicsRaycastResult result;
-			const glm::vec3& pos  = getPosition();
-			Physics::RaycastSingleSegmented(result, {pos[0], pos[1], pos[2]}, {0.0f, -1.0f,  0.0f}, maxDistance, segmentDistance, Physics::collisiontypes::RAY, Physics::collisiontypes::FLOOR);
+			bltContext.raycastSingleSegmented(result, BltContext::VectorFrom(getPosition()), {0.0f, -1.0f,  0.0f}, maxDistance, segmentDistance, BltContext::CollisionTypes::RAY, BltContext::CollisionTypes::FLOOR);
 			
 			if (result.distance > 0.7f) {
 				m_animationController->playExclusive("girl_jump_loop", 0, true, 0.2f);
@@ -247,9 +246,9 @@ void CharacterSkinned::updateSwordTransform() {
 
 	if (m_swordBody) {
 		glm::vec3 offset = m_sword->getWorldOrientation() * glm::vec3(0.0f, 0.0f, -0.65f);
-		btTransform trans = Physics::BtTransform(
-			Physics::VectorFrom(m_sword->getWorldPosition() + offset),
-			Physics::QuaternionFrom(m_sword->getWorldOrientation(false))
+		btTransform trans = BltContext::BtTransform(
+				m_sword->getWorldPosition() + offset,
+				m_sword->getWorldOrientation(false)
 		);
 		m_swordBody->setWorldTransform(trans);
 		if (m_swordBody->getMotionState()) {
@@ -269,7 +268,7 @@ void CharacterSkinned::handleCollisionWeapon(btCollisionObject* collisionObject)
 	if (m_weaponDmgState == WeaponDmg_OFF){
 		return;
 	}
-	Physics::GetDynamicsWorld()->contactPairTest(m_swordBody, collisionObject, m_characterTriggerResultWeapon);
+	bltContext.dynamicsWorld->contactPairTest(m_swordBody, collisionObject, m_characterTriggerResultWeapon);
 }
 
 btScalar CharacterSkinned::CharacterTriggerCallbackWeapon::addSingleResult(btManifoldPoint& cp, const btCollisionObjectWrapper* colObj0Wrap, int partId0, int index0, const btCollisionObjectWrapper* colObj1Wrap, int partId1, int index1) {	

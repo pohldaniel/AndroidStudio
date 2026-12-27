@@ -26,7 +26,7 @@ void Enemy::fixedUpdate(float fdt) {
     const glm::vec3& pos = getPosition();
     const glm::quat& rot = getOrientation();
 
-    m_collisionObject->setWorldTransform(Physics::BtTransform(pos, rot));
+    m_collisionObject->setWorldTransform(BltContext::BtTransform(pos, rot));
 }
 
 float Enemy::getLookAtYRotation(const glm::vec3& objectPos, const glm::vec3& targetPos) {
@@ -50,7 +50,3 @@ void Enemy::setIsDeath(bool isDeath) {
 bool Enemy::isDeath() {
     return m_isDeath;
 }
-
-/*void Enemy::setTarget(const glm::vec3& _target) {
-    target = &_target;
-}*/

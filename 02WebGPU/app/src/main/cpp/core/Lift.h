@@ -1,7 +1,7 @@
 #pragma once
 
 #include <memory>
-#include <Physics/Physics.h>
+#include <Physics/BltContext.h>
 #include <scene/ShapeNode.h>
 
 class Lift {

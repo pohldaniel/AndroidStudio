@@ -16,7 +16,7 @@ void Player::fixedUpdate(float fdt) {
     if (!m_isActive) return;
 
     const glm::vec3& pos = getPosition();   
-    m_collisionObject->setWorldTransform(Physics::BtTransform(pos + glm::vec3(0.0f, 0.4f, 0.0f)));
+    m_collisionObject->setWorldTransform(BltContext::BtTransform(pos + glm::vec3(0.0f, 0.4f, 0.0f)));
 }
 
 void Player::translate(float dx, float dy, float dz) {

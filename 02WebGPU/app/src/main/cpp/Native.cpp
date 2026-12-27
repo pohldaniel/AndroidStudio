@@ -22,6 +22,8 @@
 #include <WebGPU/WgpContext.h>
 #include <WebGPU/WgpTexture.h>
 
+#include <Physics/BltContext.h>
+
 #include <States/StateMachine.h>
 #include <States/Collada.h>
 #include <States/Wireframe.h>
@@ -55,7 +57,7 @@ float dt = 0.0f, fdt = 0.0f;
 RenderThread* renderThread = nullptr;
 StateMachine* stateMachine= nullptr;
 Clock Globals::clock = Clock();
-std::unique_ptr<Physics> Globals::physics = nullptr;
+
 States currentState = States::COLLADA;
 std::vector<TouchEvent> TouchEventQueue;
 std::mutex TouchMutex;
@@ -101,9 +103,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_wgpInit(
     AssetIO::Init(AAssetManager_fromJava(env, assetManager));
     SoundDevice::Init();
     AndroidGamepad::Initialize(env);
-    Globals::physics = std::make_unique<Physics>();
 
     wgpInit();
+    bltInit();
     stateMachine = new StateMachine( dt, fdt);
 }
 
@@ -166,6 +168,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_stop(JNI
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_android_webgpu_NativeLibrary_destroy(JNIEnv *env, jclass clazz) {
+    bltShutDown();
     wgpShutDown();
     SoundDevice::ShutDown();
     AndroidGamepad::Shutdown();

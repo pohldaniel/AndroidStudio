@@ -56,7 +56,7 @@ void MovingPlatform::fixedUpdate(float fdt) {
 		}		
 		m_shapeNode->setPosition(newPos);
 
-		btTransform trans = Physics::BtTransform(Physics::VectorFrom(newPos));
+		btTransform trans = BltContext::BtTransform(newPos);
 		m_collisionObject->setWorldTransform(trans);
 		if (btRigidBody* body = btRigidBody::upcast(m_collisionObject)) {
 			if (body->getMotionState()) {
@@ -85,7 +85,7 @@ void MovingPlatform::fixedUpdate(float fdt) {
 		}
 
 		m_shapeNode->setPosition(newPos);
-		btTransform trans = Physics::BtTransform(Physics::VectorFrom(newPos));
+		btTransform trans = BltContext::BtTransform(newPos);
 		m_collisionObject->setWorldTransform(trans);
 		if (btRigidBody* body = btRigidBody::upcast(m_collisionObject)) {
 			if (body->getMotionState()) {

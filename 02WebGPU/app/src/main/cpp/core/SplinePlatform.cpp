@@ -35,7 +35,7 @@ void SplinePlatform::fixedUpdate(float fdt) {
 			m_controlNode->setOrientation(nrot);
 
 			glm::vec3 curPos = m_controlNode->getWorldPosition();
-			m_collisionObject->setWorldTransform(Physics::BtTransform(Physics::VectorFrom(curPos), Physics::QuaternionFrom(nrot)));
+			m_collisionObject->setWorldTransform(BltContext::BtTransform(curPos, nrot));
 		}
 	}
 }

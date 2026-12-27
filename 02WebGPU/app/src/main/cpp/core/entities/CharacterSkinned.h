@@ -1,11 +1,11 @@
 #pragma once
 
+#include <Physics/BltContext.h>
 #include <animation/AnimationController.h>
 #include <scene/ShapeNode.h>
 #include <Clock.h>
 #include <Camera.h>
 
-#include <Physics/Physics.h>
 #include "Character.h"
 
 class Lift;

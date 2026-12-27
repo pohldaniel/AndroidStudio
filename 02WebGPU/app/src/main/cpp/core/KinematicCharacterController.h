@@ -1,6 +1,6 @@
 #pragma once
 #include <memory>
-#include <Physics/Physics.h>
+#include <Physics/BltContext.h>
 #include <glm/gtc/constants.hpp>
 
 class KinematicCharacterController {

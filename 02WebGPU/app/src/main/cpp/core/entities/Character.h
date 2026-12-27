@@ -1,10 +1,9 @@
 #pragma once
-
+#include <Physics/BltContext.h>
 #include <animation/AnimationController.h>
+#include <entities/AnimatedEntity.h>
 #include <scene/SceneNode.h>
 #include <Camera.h>
-#include <entities/AnimatedEntity.h>
-#include <Physics/Physics.h>
 
 enum CharacterAction : unsigned int {
 	Action_Attack = 0,

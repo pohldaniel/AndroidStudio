@@ -17,5 +17,5 @@ void CollisionEntity::fixedUpdate(float fdt) {
 
     const glm::vec3& pos = getPosition();
     const glm::quat& rot = getOrientation();
-    m_collisionObject->setWorldTransform(Physics::BtTransform(pos, rot));
+    m_collisionObject->setWorldTransform(BltContext::BtTransform(pos, rot));
 }

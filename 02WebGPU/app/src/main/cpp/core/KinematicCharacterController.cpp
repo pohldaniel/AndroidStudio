@@ -1,4 +1,3 @@
-#include <iostream>
 #include "KinematicCharacterController.h"
 
 const float STEP_HEIGHT = 0.65f;
@@ -30,10 +29,10 @@ KinematicCharacterController::KinematicCharacterController(btConvexShape* shape,
 	m_position = glm::vec3(28.0f, 8.84f, -4.0f);
 	m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 
-	physicsWorld_ = Physics::GetDynamicsWorld();
+	physicsWorld_ = bltContext.dynamicsWorld;
 
 	m_ghostPairCallback = new btGhostPairCallback();
-	Physics::GetDynamicsWorld()->getBroadphase()->getOverlappingPairCache()->setInternalGhostPairCallback(m_ghostPairCallback);
+	physicsWorld_->getBroadphase()->getOverlappingPairCache()->setInternalGhostPairCallback(m_ghostPairCallback);
 
 	addKinematicToWorld();
 }
@@ -46,7 +45,7 @@ KinematicCharacterController::~KinematicCharacterController() {
 		delete m_ghostPairCallback;
 		m_ghostPairCallback = nullptr;
 	}
-	Physics::GetDynamicsWorld()->getBroadphase()->getOverlappingPairCache()->setInternalGhostPairCallback(nullptr);
+	physicsWorld_->getBroadphase()->getOverlappingPairCache()->setInternalGhostPairCallback(nullptr);
 }
 
 void KinematicCharacterController::addKinematicToWorld(){
@@ -58,15 +57,14 @@ void KinematicCharacterController::addKinematicToWorld(){
 			// apply default settings
 			applySettings();
 
-			btDiscreteDynamicsWorld *phyicsWorld = Physics::GetDynamicsWorld();
-			phyicsWorld->addCollisionObject(m_pairCachingGhostObject.get(), m_colFilter, m_colMask);
-			phyicsWorld->addAction(m_kinematicCharacterController.get());
+			physicsWorld_->addCollisionObject(m_pairCachingGhostObject.get(), m_colFilter, m_colMask);
+			physicsWorld_->addAction(m_kinematicCharacterController.get());
 		}
 	}
 }
 
 void KinematicCharacterController::applySettings(bool reapply){
-	m_kinematicCharacterController->setGravity(Physics::VectorFrom(m_gravity));
+	m_kinematicCharacterController->setGravity(BltContext::VectorFrom(m_gravity));
 	m_kinematicCharacterController->setLinearDamping(m_linearDamping);
 	m_kinematicCharacterController->setAngularDamping(m_angularDamping);
 	m_kinematicCharacterController->setStepHeight(m_stepHeight);
@@ -76,9 +74,8 @@ void KinematicCharacterController::applySettings(bool reapply){
 	m_kinematicCharacterController->setFallSpeed(m_fallSpeed);
 
 	if (reapply && m_pairCachingGhostObject){
-		btDiscreteDynamicsWorld *phyicsWorld = Physics::GetDynamicsWorld();
-		phyicsWorld->removeCollisionObject(m_pairCachingGhostObject.get());
-		phyicsWorld->addCollisionObject(m_pairCachingGhostObject.get(), m_colFilter, m_colMask);
+		physicsWorld_->removeCollisionObject(m_pairCachingGhostObject.get());
+		physicsWorld_->addCollisionObject(m_pairCachingGhostObject.get(), m_colFilter, m_colMask);
 	}
 
 	setTransform(m_position, m_rotation);
@@ -103,14 +100,14 @@ void KinematicCharacterController::removeKinematicFromWorld(){
 void KinematicCharacterController::setTransform(const glm::vec3& position, const glm::quat& rotation){
 	btTransform worldTrans;
 	worldTrans.setIdentity();
-	worldTrans.setRotation(Physics::QuaternionFrom(rotation));
-	worldTrans.setOrigin(Physics::VectorFrom(position));
+	worldTrans.setRotation(BltContext::QuaternionFrom(rotation));
+	worldTrans.setOrigin(BltContext::VectorFrom(position));
 	m_pairCachingGhostObject->setWorldTransform(worldTrans);
 }
 
 const glm::vec3& KinematicCharacterController::getPosition() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	m_position = Physics::VectorFrom(t.getOrigin()) - m_colShapeOffset;
+	m_position = BltContext::VectorFrom(t.getOrigin()) - m_colShapeOffset;
 	return m_position;
 }
 
@@ -121,7 +118,7 @@ const btVector3 KinematicCharacterController::getBtPosition() const {
 
 const glm::quat& KinematicCharacterController::getRotation() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	m_rotation = Physics::QuaternionFrom(t.getRotation());
+	m_rotation = BltContext::QuaternionFrom(t.getRotation());
 	return m_rotation;
 }
 
@@ -136,8 +133,8 @@ const btTransform& KinematicCharacterController::getTransform() const {
 
 void KinematicCharacterController::getTransform(glm::vec3& position, glm::quat& rotation) {
 	btTransform worldTrans = m_pairCachingGhostObject->getWorldTransform();
-	rotation = Physics::QuaternionFrom(worldTrans.getRotation());
-	position = Physics::VectorFrom(worldTrans.getOrigin());
+	rotation = BltContext::QuaternionFrom(worldTrans.getRotation());
+	position = BltContext::VectorFrom(worldTrans.getOrigin());
 }
 
 bool KinematicCharacterController::onGround() const {
@@ -145,11 +142,11 @@ bool KinematicCharacterController::onGround() const {
 }
 
 void KinematicCharacterController::setWalkDirection(const glm::vec3& walkDir) {
-	m_kinematicCharacterController->setWalkDirection(Physics::VectorFrom(walkDir));
+	m_kinematicCharacterController->setWalkDirection(BltContext::VectorFrom(walkDir));
 }
 
 void KinematicCharacterController::jump(const glm::vec3&jump) {
-	m_kinematicCharacterController->jump(Physics::VectorFrom(jump));
+	m_kinematicCharacterController->jump(BltContext::VectorFrom(jump));
 }
 
 void KinematicCharacterController::debugDrawContacts() {
@@ -195,11 +192,11 @@ void KinematicCharacterController::setOrientation(const glm::quat& orientation) 
 }
 
 void KinematicCharacterController::setLinearVelocity(const glm::vec3& velocity) {
-	m_kinematicCharacterController->setLinearVelocity(Physics::VectorFrom(velocity));
+	m_kinematicCharacterController->setLinearVelocity(BltContext::VectorFrom(velocity));
 }
 
 const glm::vec3 KinematicCharacterController::getLinearVelocity() const{
-	return Physics::VectorFrom(m_kinematicCharacterController->getLinearVelocity());
+	return BltContext::VectorFrom(m_kinematicCharacterController->getLinearVelocity());
 }
 
 btPairCachingGhostObject* KinematicCharacterController::getPairCachingGhostObject() const{
