@@ -24,18 +24,18 @@ struct AnimationKeyFrame {
 
 struct AnimationTrack {
 	void findKeyFrameIndex(float time, size_t& index) const;
-
+	
 	std::string m_name;
 	unsigned char m_channelMask;
 	std::vector<AnimationKeyFrame> m_keyFrames;
 };
 
-class MemoryIOSystem;
 class Animation {
 
-    friend class AnimatedModel;
-    friend class AnimationNode;
-    friend class AnimationController;
+	friend class Animatable;
+	friend class AnimatedModel;
+	friend class AnimationNode;
+	friend class AnimationController;
 
 public:
 
@@ -58,9 +58,9 @@ public:
 	float& length() const;
 	std::map<std::string, AnimationTrack>& tracks() const;
 
-	void setPositionOfTrack(const std::string& name, float x, float y, float z) const;
-	void setScaleOfTrack(const std::string& name, float sx, float sy, float sz) const;
-	void scaleTrack(const std::string& name, float sx, float sy, float sz) const;
+	void setPositionOfTrack(const std::string& name, float x, float y, float z);
+	void setScaleOfTrack(const std::string& name, float sx, float sy, float sz);
+	void scaleTrack(const std::string& name, float sx, float sy, float sz);
 	void shift(unsigned int ticks);
 
 private:

@@ -166,7 +166,7 @@ std::map<std::string, AnimationTrack>& Animation::tracks() const {
 	return m_tracks;
 }
 
-void Animation::setPositionOfTrack(const std::string& name, float x, float y, float z) const {
+void Animation::setPositionOfTrack(const std::string& name, float x, float y, float z) {
 	AnimationTrack* track = findTrack(name);
 	if (track) {
 		for (auto& keyFrame : track->m_keyFrames) {
@@ -177,7 +177,7 @@ void Animation::setPositionOfTrack(const std::string& name, float x, float y, fl
 	}
 }
 
-void Animation::setScaleOfTrack(const std::string& name, float sx, float sy, float sz) const {
+void Animation::setScaleOfTrack(const std::string& name, float sx, float sy, float sz) {
 	AnimationTrack* track = findTrack(name);
 	if (track) {
 		for (auto& keyFrame : track->m_keyFrames) {
@@ -188,7 +188,7 @@ void Animation::setScaleOfTrack(const std::string& name, float sx, float sy, flo
 	}
 }
 
-void Animation::scaleTrack(const std::string& name, float sx, float sy, float sz) const {
+void Animation::scaleTrack(const std::string& name, float sx, float sy, float sz) {
 	AnimationTrack* track = findTrack(name);
 	if (track) {
 		for (auto& keyFrame : track->m_keyFrames) {

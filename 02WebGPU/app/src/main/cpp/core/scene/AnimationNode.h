@@ -1,7 +1,8 @@
 #pragma once
 #include <memory>
-#include <animation/AnimatedModel.h>
-#include <animation/Bone.h>
+#include "../animation/AnimatedModel.h"
+#include "../animation/Animatable.h"
+#include "../animation/Bone.h"
 #include "OctreeNode.h"
 #include "BoneNode.h"
 
@@ -18,16 +19,11 @@ public:
 	void OnOctreeSet(Octree* octree) override;
 	void update(const float dt);
 
-	AnimationState* addAnimationState(const Animation& animation) override;
-	AnimationState* addAnimationStateFront(const Animation& animation) override;
-	AnimationState* findAnimationState(const Animation& animation) const;
-	AnimationState* findAnimationState(const std::string& name) const override;
-	void removeAnimationState(const AnimationState* state) override;
 	const glm::mat4* getSkinMatrices() const;
 	unsigned short getNumBones() const;
 	void setUpdateSilent(bool updateSilent);
 	BoneNode* getRootBone();
-
+	
 protected:
 
 	const BoundingBox& getWorldBoundingBox() const override;
@@ -39,10 +35,8 @@ private:
 
 	void OnTransformChanged() override;
 	void OnBoundingBoxChanged() override;
-	void OnAnimationOrderChanged();
 	void updateWorldBoundingBox() const;
 
-	void updateAnimation(float dt);
 	void updateSkinning();
 	void createBones();
 	void cleanup();
@@ -52,16 +46,12 @@ private:
 
 	mutable bool m_animationDirty;
 	mutable bool m_skinningDirty;
-	bool m_animationOrderDirty;
 	unsigned short m_numBones;
 	
 	BoneNode* m_rootBone;
 	BoneNode** m_bones;
 	glm::mat4* m_skinMatrices;
-	std::vector<std::shared_ptr<AnimationState>> m_animationStates;
 
 	const AnimatedModel& animatedModel;
 	const std::vector<BoneDescription>& boneDescriptions;
-
-	static bool CompareAnimationStates(const std::shared_ptr<AnimationState>& lhs, const std::shared_ptr<AnimationState>& rhs);
 };

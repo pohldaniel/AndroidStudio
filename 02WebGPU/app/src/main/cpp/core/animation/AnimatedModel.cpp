@@ -1,39 +1,25 @@
-#include <iostream>
 #include <queue>
 #include <array>
 #include <functional>
+#include <iostream>
 
 #include <assimp/Importer.hpp> 
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-#include "../AssimpModel.h"
-#include "../BinaryIO.h"
+#include "BinaryIO.h"
+
 #include "Bone.h"
 #include "AnimatedModel.h"
 
-#include "AssetIO.h"
 
-Animatable::Animatable(): m_hasAnimationController(false){
-
-}
-
-void Animatable::setHasAnimationController(bool hasAnimationController) {
-	m_hasAnimationController = hasAnimationController;
-}
-
-bool AnimatedModel::CompareAnimationStates(const std::shared_ptr<AnimationState>& lhs, const std::shared_ptr<AnimationState>& rhs) {
-	return lhs->getBlendLayer() < rhs->getBlendLayer();
-}
-
-AnimatedModel::AnimatedModel() {
+AnimatedModel::AnimatedModel() : Animatable() {
 	m_hasTextureCoords = false;
 	m_hasNormals = false;
 	m_hasTangents = false;
 	m_hasMaterial = false;
 	m_isStacked = false;
 	m_animationOrderDirty = true;
-	m_hasAnimationController = false;
 
 	m_numberOfTriangles = 0u;
 	m_numberOfMeshes = 0u;
@@ -53,30 +39,18 @@ void AnimatedModel::cleanup() {
 }
 
 void AnimatedModel::update(float dt) {
-	if (m_animationOrderDirty) {
-		std::sort(m_animationStates.begin(), m_animationStates.end(), AnimatedModel::CompareAnimationStates);
-		m_animationOrderDirty = false;
-	}
-
-	for(auto& animationState : m_animationStates) {
-		AnimationState* state = animationState.get();
-		if (state->isEnabled()) {
-			if(!m_hasAnimationController)
-				state->addTime(dt);
-			state->apply();
-		}
-	}
+	updateAnimations(dt);
 }
 
 void AnimatedModel::updateSkinning() {
-	for (auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->updateSkinning();
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->updateSkinning();
 	}
 }
 
 void AnimatedModel::applyBindPose(bool onTransformChanged) {
-	for (auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->applyBindPose(onTransformChanged);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->applyBindPose(onTransformChanged);
 	}
 }
 
@@ -84,14 +58,10 @@ const glm::quat& AnimatedModel::getOrientation() const {
 	return static_cast<AnimatedMesh*>(m_meshes.front())->getRootBone()->getOrientation();
 }
 
-void AnimatedModel::OnAnimationOrderChanged() {
-	m_animationOrderDirty = true;
-}
-
 void AnimatedModel::loadModel(const std::vector<std::string>& filePaths, short addVirtualRoots) {
 	Utils::MdlcIO mdlcIO;
-
-	m_meshes.push_back(new AnimatedMesh(this));
+	
+	m_meshes.emplace_back(new AnimatedMesh(this));
 	AnimatedMesh* mesh = static_cast<AnimatedMesh*>(m_meshes.back());
 	mdlcIO.mdlcMeshToBuffer(filePaths[0].c_str(), mesh->vertexBuffer(), mesh->indexBuffer(), mesh->stride(), mesh->weights(), mesh->joints(), mesh->boneDescriptions());
 
@@ -101,7 +71,8 @@ void AnimatedModel::loadModel(const std::vector<std::string>& filePaths, short a
 			BoneDescription& boneDescription = mesh->m_boneDescriptions[i];
 			if (boneDescription.parentIndex != i) {
 				boneDescription.parentIndex = boneDescription.parentIndex + addVirtualRoots;
-			}else {
+			}
+			else {
 				boneDescription.parentIndex = (addVirtualRoots - 1);
 			}
 		}
@@ -130,59 +101,52 @@ void AnimatedModel::loadModel(const std::vector<std::string>& filePaths, short a
 }
 
 void AnimatedModel::loadModelUmd2(const std::string& path, short addVirtualRoots) {
-    Utils::Umd2IO umd2Converter;
-    m_meshes.emplace_back(new AnimatedMesh(this));
-    AnimatedMesh* mesh = static_cast<AnimatedMesh*>(m_meshes.back());
+	Utils::Umd2IO umd2Converter;
+	m_meshes.emplace_back(new AnimatedMesh(this));
+	AnimatedMesh* mesh = static_cast<AnimatedMesh*>(m_meshes.back());
 
-    umd2Converter.umd2ToBuffer(path.c_str(), { 1.0f, 1.0f, 1.0f }, mesh->vertexBuffer(), mesh->indexBuffer(), mesh->stride(), mesh->weights(), mesh->joints(), mesh->boneDescriptions(), m_boundingBox);
+	umd2Converter.umd2ToBuffer(path.c_str(), { 1.0f, 1.0f, 1.0f }, mesh->vertexBuffer(), mesh->indexBuffer(), mesh->stride(), mesh->weights(), mesh->joints(), mesh->boneDescriptions(), m_boundingBox);
+	
+	if (addVirtualRoots) {
 
-    if (addVirtualRoots) {
+		for (size_t i = 0u; i < mesh->m_boneDescriptions.size(); ++i) {
+			BoneDescription& boneDescription = mesh->m_boneDescriptions[i];
+			if (boneDescription.parentIndex != i) {
+				boneDescription.parentIndex = boneDescription.parentIndex + addVirtualRoots;
+			}
+			else {
+				boneDescription.parentIndex = (addVirtualRoots - 1);
+			}
+		}
 
-        for (size_t i = 0u; i < mesh->m_boneDescriptions.size(); ++i) {
-            BoneDescription& boneDescription = mesh->m_boneDescriptions[i];
-            if (boneDescription.parentIndex != i) {
-                boneDescription.parentIndex = boneDescription.parentIndex + addVirtualRoots;
-            }
-            else {
-                boneDescription.parentIndex = (addVirtualRoots - 1);
-            }
-        }
+		for (unsigned short count = 0; count < addVirtualRoots; count++) {
+			mesh->m_boneDescriptions.insert(mesh->m_boneDescriptions.begin(), BoneDescription());
+			mesh->m_boneDescriptions[0].name = "Root_" + std::to_string((addVirtualRoots - 1) - count);
+			if (count + 1 != addVirtualRoots)
+				mesh->m_boneDescriptions[0].parentIndex = (addVirtualRoots - 1) - count - 1;
+		}
 
-        for (unsigned short count = 0; count < addVirtualRoots; count++) {
-            mesh->m_boneDescriptions.insert(mesh->m_boneDescriptions.begin(), BoneDescription());
-            mesh->m_boneDescriptions[0].name = "Root_" + std::to_string((addVirtualRoots - 1) - count);
-            if (count + 1 != addVirtualRoots)
-                mesh->m_boneDescriptions[0].parentIndex = (addVirtualRoots - 1) - count - 1;
-        }
-
-        for (size_t i = 0u; i < mesh->joints().size(); ++i) {
-            mesh->joints()[i][0] = mesh->getWeights()[i][0] != 0.0f ? mesh->getJoints()[i][0] + addVirtualRoots : mesh->getJoints()[i][0];
-            mesh->joints()[i][1] = mesh->getWeights()[i][1] != 0.0f ? mesh->getJoints()[i][1] + addVirtualRoots : mesh->getJoints()[i][1];
-            mesh->joints()[i][2] = mesh->getWeights()[i][2] != 0.0f ? mesh->getJoints()[i][2] + addVirtualRoots : mesh->getJoints()[i][2];
-            mesh->joints()[i][3] = mesh->getWeights()[i][3] != 0.0f ? mesh->getJoints()[i][3] + addVirtualRoots : mesh->getJoints()[i][3];
-        }
-    }
-    mesh->createBones();
+		for (size_t i = 0u; i < mesh->joints().size(); ++i) {
+			mesh->joints()[i][0] = mesh->getWeights()[i][0] != 0.0f ? mesh->getJoints()[i][0] + addVirtualRoots : mesh->getJoints()[i][0];
+			mesh->joints()[i][1] = mesh->getWeights()[i][1] != 0.0f ? mesh->getJoints()[i][1] + addVirtualRoots : mesh->getJoints()[i][1];
+			mesh->joints()[i][2] = mesh->getWeights()[i][2] != 0.0f ? mesh->getJoints()[i][2] + addVirtualRoots : mesh->getJoints()[i][2];
+			mesh->joints()[i][3] = mesh->getWeights()[i][3] != 0.0f ? mesh->getJoints()[i][3] + addVirtualRoots : mesh->getJoints()[i][3];
+		}
+	}
+	mesh->createBones();
 }
 
-void AnimatedModel::loadModelAssimp(const std::string& filename, short addVirtualRoots, bool reverseBoneList) {
-	uint8_t* data; uint32_t size;
-	AssetIO::LoadAsset(filename.c_str(), data, size);
-
-	MemoryIOSystem* memoryIOSystem = new MemoryIOSystem();
-	memoryIOSystem->AddFile(filename, std::vector<char>{data, data + size});
+void AnimatedModel::loadModelAssimp(const std::string& path, short addVirtualRoots, bool reverseBoneList) {
 
 	bool exportTangents = false;
 
 	Assimp::Importer importer;
 	importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
-	importer.SetIOHandler(memoryIOSystem);
 
-	const aiScene* pScene = importer.ReadFile(filename, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs);
+	const aiScene* pScene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs);
 
 	if (!pScene) {
-		std::cout << filename << "  " << importer.GetErrorString() << std::endl;
-		AssetIO::Free(data);
+		std::cout << path << "  " << importer.GetErrorString() << std::endl;
 		return;
 	}
 
@@ -307,7 +271,7 @@ void AnimatedModel::loadModelAssimp(const std::string& filename, short addVirtua
 					if (count + 1 != addVirtualRoots)
 						mesh->m_boneDescriptions[0].parentIndex = (addVirtualRoots - 1) - count - 1;
 				}
-			}
+			}			
 			mesh->createBones();
 		}
 
@@ -317,9 +281,8 @@ void AnimatedModel::loadModelAssimp(const std::string& filename, short addVirtua
 			mesh->m_indexBuffer.push_back(face->mIndices[1]);
 			mesh->m_indexBuffer.push_back(face->mIndices[2]);
 		}
-		mesh->m_drawCount = aiMesh->mNumFaces * 3;
+		mesh->m_drawCount = aiMesh->mNumFaces * 3;		
 	}
-	AssetIO::Free(data);
 }
 
 aiNode* AnimatedModel::searchNode(aiNode* node, std::vector<std::string>& boneList) {
@@ -362,7 +325,6 @@ void AnimatedModel::fetchAiHierarchy(aiNode* node, std::vector<BoneDescription>&
 	}
 }
 
-
 void AnimatedModel::printAiHierarchy(aiNode * node) {
 	std::cout << node->mName.data << std::endl;
 
@@ -388,38 +350,38 @@ void AnimatedModel::printAiHierarchy(aiNode * node) {
 }
 
 void AnimatedModel::rotate(float pitch, float yaw, float roll) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->rotate(pitch, yaw, roll);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->rotate(pitch, yaw, roll);		
 	}
 }
 
 void AnimatedModel::scale(float sx, float sy, float sz) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->scale(sx, sy, sz);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->scale(sx, sy, sz);
 	}
 }
 
 void AnimatedModel::translate(float dx, float dy, float dz) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->translate(dx, dy, dz);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->translate(dx, dy, dz);
 	}
 }
 
 void AnimatedModel::translateRelative(float dx, float dy, float dz) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->translateRelative(dx, dy, dz);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->translateRelative(dx, dy, dz);
 	}
 }
 
 void AnimatedModel::setScale(float sx, float sy, float sz) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->setScale(sx, sy, sz);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->setScale(sx, sy, sz);
 	}
 }
 
 void AnimatedModel::setOrientation(float pitch, float yaw, float roll) {
-	for(auto& mesh : m_meshes) {
-		static_cast<AnimatedMesh*>(mesh)->setOrientation(pitch, yaw, roll);
+	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
+		static_cast<AnimatedMesh*>(*mesh)->setOrientation(pitch, yaw, roll);
 	}
 }
 
@@ -427,101 +389,6 @@ void AnimatedModel::setOrientation(glm::quat orientation) {
 	for (std::vector<Mesh*>::iterator mesh = m_meshes.begin(); mesh != m_meshes.end(); mesh++) {
 		static_cast<AnimatedMesh*>(*mesh)->setOrientation(orientation);
 	}
-}
-
-AnimationState* AnimatedModel::findAnimationState(const Animation& animation) const {
-	for(const auto& animationState : m_animationStates) {
-		if (&animationState->getAnimation() == &animation)
-			return animationState.get();
-	}
-	return nullptr;
-}
-
-AnimationState* AnimatedModel::findAnimationState(const std::string& name) const {
-	AnimationState* state = nullptr;
-	for(const auto& animationState : m_animationStates) {
-		const Animation& animation = animationState->getAnimation();
-		if (animation.m_animationName == name) {
-			return animationState.get();
-		}
-
-	}
-	return state;
-}
-
-AnimationState* AnimatedModel::addAnimationState(const Animation& animation) {
-	AnimatedMesh* msh = static_cast<AnimatedMesh*>(m_meshes.front());
-	if (!msh->m_numBones)
-		return nullptr;
-
-	AnimationState* existing = findAnimationState(animation);
-	if (existing)
-		return existing;
-
-	m_animationStates.push_back(std::make_shared<AnimationState>(animation, msh->m_rootBone));
-	OnAnimationOrderChanged();
-
-	return m_animationStates.back().get();
-}
-
-AnimationState* AnimatedModel::addAnimationStateFront(const Animation& animation) {
-
-	AnimatedMesh* msh = static_cast<AnimatedMesh*>(m_meshes.front());
-	if (!msh->m_numBones)
-		return nullptr;
-
-	AnimationState* existing = findAnimationState(animation);
-	if (existing)
-		return existing;
-
-	m_animationStates.insert(m_animationStates.begin(), std::make_shared<AnimationState>(animation, msh->m_rootBone));
-	OnAnimationOrderChanged();
-
-	return m_animationStates.front().get();
-}
-
-AnimationState* AnimatedModel::getAnimationState(size_t index) const {
-	return (index < m_animationStates.size()) ? m_animationStates[index].get() : nullptr;
-}
-
-void AnimatedModel::removeAnimationState(const Animation& _animation) {
-	for (auto it = m_animationStates.begin(); it != m_animationStates.end(); ++it) {
-		AnimationState* state = (*it).get();
-		const Animation& animation = state->getAnimation();
-
-		if (animation.m_animationName == _animation.m_animationName) {
-			m_animationStates.erase(it);
-			OnAnimationOrderChanged();
-			return;
-		}
-	}
-}
-
-void AnimatedModel::removeAnimationState(const std::string& name) {
-	for (auto it = m_animationStates.begin(); it != m_animationStates.end(); ++it) {
-		AnimationState* state = (*it).get();
-		const Animation& animation = state->getAnimation();
-
-		if (animation.m_animationName == name) {
-			m_animationStates.erase(it);
-			OnAnimationOrderChanged();
-			return;
-		}
-	}
-}
-
-void AnimatedModel::removeAnimationState(const AnimationState* state) {
-	for (auto it = m_animationStates.begin(); it != m_animationStates.end(); ++it) {
-		if ((*it).get() == state) {
-			m_animationStates.erase(it);
-			OnAnimationOrderChanged();
-			return;
-		}
-	}
-}
-
-void AnimatedModel::removeAllAnimationStates() {
-	m_animationStates.clear();
 }
 
 unsigned int AnimatedModel::getStride() const {
@@ -532,30 +399,31 @@ const Mesh* AnimatedModel::getMesh(unsigned short index) const {
 	return m_meshes[index];
 }
 
-const glm::mat4& AnimatedModel::getWorldTransformation() const {
-	return static_cast<AnimatedMesh*>(m_meshes.front())->getRootBone()->getWorldTransformation();
-}
-
 const std::vector<Mesh*>& AnimatedModel::getMeshes() const {
 	return m_meshes;
+}
+
+const glm::mat4& AnimatedModel::getWorldTransformation() const {
+	return static_cast<AnimatedMesh*>(m_meshes.front())->getRootBone()->getWorldTransformation();
 }
 
 Mesh* AnimatedModel::mesh(unsigned short index) const {
 	return m_meshes[index];
 }
 
-std::vector<std::shared_ptr<AnimationState>>& AnimatedModel::animationStates() {
-	return m_animationStates;
-}
-
 const BoundingBox& AnimatedModel::getBoundingBox() const {
-    return m_boundingBox;
+	return m_boundingBox;
 }
 ///////////////////////////////////////////////////////////
-AnimatedMesh::AnimatedMesh(AnimatedModel* model) : m_model(model), m_skinMatrices(nullptr), m_rootBone(nullptr), m_bones(nullptr){
-	m_numBones = 0u;
-	m_materialIndex = -1;
-	m_textureIndex = -1;
+AnimatedMesh::AnimatedMesh(AnimatedModel* model): 
+	m_model(model), 
+	m_numBones(0u),
+	m_skinMatrices(nullptr),
+	m_rootBone(nullptr),
+    m_bones(nullptr),
+	m_materialIndex(-1),
+	m_textureIndex(-1){
+
 }
 
 AnimatedMesh::~AnimatedMesh() {
@@ -576,8 +444,7 @@ void AnimatedMesh::cleanup() {
 
 void AnimatedMesh::updateSkinning() {
 	for (size_t i = 0u; i < m_numBones; ++i)
-		m_skinMatrices[i] = m_bones[i]->getWorldTransformation() * m_bones[i]->m_offsetMatrix;
-	
+		m_skinMatrices[i] = m_bones[i]->getWorldTransformation() * m_bones[i]->m_offsetMatrix;	
 }
 
 void AnimatedMesh::applyBindPose(bool onTransformChanged) {
@@ -614,6 +481,7 @@ void AnimatedMesh::createBones() {
 		if (boneDescription.parentIndex == i) {
 			m_bones[i]->setParent(nullptr);
 			m_rootBone = m_bones[i];
+			m_model->setRootBone(m_rootBone);
 			m_bones[i]->setIsRootBone(true);
 		}else if (boneDescription.parentIndex == -1) {
 			m_bones[i]->setParent(m_bones[0]);
@@ -648,12 +516,12 @@ unsigned short AnimatedMesh::getNumBones() const {
 	return m_numBones;
 }
 
-bool AnimatedMesh::hasMaterial() const {
-	return m_materialIndex >= 0;
-}
-
 const Material& AnimatedMesh::getMaterial() const {
 	return Material::GetMaterials()[m_materialIndex];
+}
+
+bool AnimatedMesh::hasMaterial() const {
+	return m_materialIndex >= 0;
 }
 
 void AnimatedMesh::rotate(float pitch, float yaw, float roll) {
