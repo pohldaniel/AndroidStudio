@@ -107,8 +107,7 @@ void KinematicCharacterController::setTransform(const glm::vec3& position, const
 
 const glm::vec3& KinematicCharacterController::getPosition() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	const btVector3& p = t.getOrigin();
-	m_position = glm::vec3(p[0], p[1], p[2]) - m_colShapeOffset;
+	m_position = BltContext::VectorFrom<glm::vec3>(t.getOrigin()) - m_colShapeOffset;
 	return m_position;
 }
 
@@ -119,8 +118,7 @@ const btVector3 KinematicCharacterController::getBtPosition() const {
 
 const glm::quat& KinematicCharacterController::getRotation() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	const btQuaternion q = t.getRotation();
-	m_rotation = glm::quat(q.w(), q.x(), q.y(), q.z());
+	m_rotation = BltContext::QuaternionFrom<glm::quat>(t.getRotation());
 	return m_rotation;
 }
 
@@ -135,10 +133,8 @@ const btTransform& KinematicCharacterController::getTransform() const {
 
 void KinematicCharacterController::getTransform(glm::vec3& position, glm::quat& rotation) {
 	btTransform worldTrans = m_pairCachingGhostObject->getWorldTransform();
-	const btQuaternion q = worldTrans.getRotation();
-	const btVector3& p = worldTrans.getOrigin();
-	rotation = glm::quat(q.w(), q.x(), q.y(), q.z());
-	position = { p[0], p[1], p[2] };
+	rotation = BltContext::QuaternionFrom<glm::quat>(worldTrans.getRotation());
+	position = BltContext::VectorFrom<glm::vec3>(worldTrans.getOrigin());
 }
 
 bool KinematicCharacterController::onGround() const {
@@ -200,8 +196,7 @@ void KinematicCharacterController::setLinearVelocity(const glm::vec3& velocity) 
 }
 
 glm::vec3 KinematicCharacterController::getLinearVelocity() const {
-	btVector3 v = m_kinematicCharacterController->getLinearVelocity();
-	return { v[0], v[1], v[2] };
+	return BltContext::VectorFrom<glm::vec3>(m_kinematicCharacterController->getLinearVelocity());
 }
 
 btPairCachingGhostObject* KinematicCharacterController::getPairCachingGhostObject() const{

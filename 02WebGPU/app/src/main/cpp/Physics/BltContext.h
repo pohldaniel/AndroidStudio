@@ -49,6 +49,10 @@ struct PhysicsRaycastResult {
 
 template <typename T>
 using IsIndexable = std::void_t<decltype(std::declval<const T&>()[0])>;
+
+template <typename T>
+using IsWritableIndexable = std::void_t<decltype(std::declval<T&>()[0] = 0.0f)>;
+
 struct BltContext {
 
 	enum CollisionTypes {
@@ -141,6 +145,25 @@ struct BltContext {
 	template <typename Q, typename = IsIndexable<Q>>
 	static btQuaternion QuaternionFrom(const Q& quaternion) {
 		return btQuaternion(quaternion[0], quaternion[1], quaternion[2], quaternion[3]);
+	}
+
+	template <typename V, typename = IsWritableIndexable<V>>
+	static V VectorFrom(const btVector3& vector) {
+		V out{};
+		out[0] = vector.x();
+		out[1] = vector.y();
+		out[2] = vector.z();
+		return out;
+	}
+
+	template <typename Q, typename = IsWritableIndexable<Q>>
+	static Q QuaternionFrom(const btQuaternion& quaternion) {
+		Q out{};
+		out[0] = quaternion.x();
+		out[1] = quaternion.y();
+		out[2] = quaternion.z();
+		out[3] = quaternion.w();
+		return out;
 	}
 
 private:
