@@ -81,7 +81,7 @@ Isometric::Isometric(StateMachine& machine) : State(machine, States::ISOMETRIC),
     m_rotationBuffer.createBuffer(sizeof(glm::vec4) * 400000u, WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst);
     m_offsetBuffer.createBuffer(sizeof(glm::vec4) * 400000u, WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst);
 
-    m_spriteBuffer.createBuffer(20u * sizeof(SpriteInstance), WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst);
+    m_spriteBuffer.createBuffer(40u * sizeof(SpriteInstance), WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst);
     m_muzzleBuffer.createBuffer(100u * sizeof(SpriteInstance), WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst);
 
     m_directionalLightBuffer.createBuffer(sizeof(DirectionalLight), WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform);
