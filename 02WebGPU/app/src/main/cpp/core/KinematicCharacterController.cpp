@@ -107,7 +107,8 @@ void KinematicCharacterController::setTransform(const glm::vec3& position, const
 
 const glm::vec3& KinematicCharacterController::getPosition() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	m_position = BltContext::VectorFrom(t.getOrigin()) - m_colShapeOffset;
+	const btVector3& p = t.getOrigin();
+	m_position = glm::vec3(p[0], p[1], p[2]) - m_colShapeOffset;
 	return m_position;
 }
 
@@ -118,7 +119,8 @@ const btVector3 KinematicCharacterController::getBtPosition() const {
 
 const glm::quat& KinematicCharacterController::getRotation() const {
 	btTransform t = m_pairCachingGhostObject->getWorldTransform();
-	m_rotation = BltContext::QuaternionFrom(t.getRotation());
+	const btQuaternion q = t.getRotation();
+	m_rotation = glm::quat(q.w(), q.x(), q.y(), q.z());
 	return m_rotation;
 }
 
@@ -133,8 +135,10 @@ const btTransform& KinematicCharacterController::getTransform() const {
 
 void KinematicCharacterController::getTransform(glm::vec3& position, glm::quat& rotation) {
 	btTransform worldTrans = m_pairCachingGhostObject->getWorldTransform();
-	rotation = BltContext::QuaternionFrom(worldTrans.getRotation());
-	position = BltContext::VectorFrom(worldTrans.getOrigin());
+	const btQuaternion q = worldTrans.getRotation();
+	const btVector3& p = worldTrans.getOrigin();
+	rotation = glm::quat(q.w(), q.x(), q.y(), q.z());
+	position = { p[0], p[1], p[2] };
 }
 
 bool KinematicCharacterController::onGround() const {
@@ -195,8 +199,9 @@ void KinematicCharacterController::setLinearVelocity(const glm::vec3& velocity) 
 	m_kinematicCharacterController->setLinearVelocity(BltContext::VectorFrom(velocity));
 }
 
-const glm::vec3 KinematicCharacterController::getLinearVelocity() const{
-	return BltContext::VectorFrom(m_kinematicCharacterController->getLinearVelocity());
+glm::vec3 KinematicCharacterController::getLinearVelocity() const {
+	btVector3 v = m_kinematicCharacterController->getLinearVelocity();
+	return { v[0], v[1], v[2] };
 }
 
 btPairCachingGhostObject* KinematicCharacterController::getPairCachingGhostObject() const{

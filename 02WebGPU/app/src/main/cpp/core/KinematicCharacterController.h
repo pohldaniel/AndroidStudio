@@ -1,6 +1,8 @@
 #pragma once
 #include <memory>
 #include <Physics/BltContext.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/constants.hpp>
 
 class KinematicCharacterController {
@@ -23,7 +25,7 @@ public:
 	const btVector3 getBtPosition() const;
 	const glm::quat& getRotation() const;
 	const btQuaternion getBtRotation() const;
-	const glm::vec3 getLinearVelocity() const;
+	glm::vec3 getLinearVelocity() const;
 	void setTransform(const glm::vec3& position, const glm::quat& rotation);
 
 	const btTransform& getTransform() const;

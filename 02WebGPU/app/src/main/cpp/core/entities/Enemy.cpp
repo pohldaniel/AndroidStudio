@@ -23,10 +23,7 @@ void Enemy::update(float dt) {
 void Enemy::fixedUpdate(float fdt) {
     if (!m_isActive) return;
 
-    const glm::vec3& pos = getPosition();
-    const glm::quat& rot = getOrientation();
-
-    m_collisionObject->setWorldTransform(BltContext::BtTransform(pos, rot));
+    m_collisionObject->setWorldTransform(BltContext::BtTransform(getPosition(), getOrientation()));
 }
 
 float Enemy::getLookAtYRotation(const glm::vec3& objectPos, const glm::vec3& targetPos) {

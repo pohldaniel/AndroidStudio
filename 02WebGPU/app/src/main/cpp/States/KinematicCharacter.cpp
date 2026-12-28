@@ -307,7 +307,7 @@ void KinematicCharacter::update() {
     }
 
     cameraPosition.setInterpolate3(postion, cameraPosition, m_prevFraction);
-    m_camera.setPosition(BltContext::VectorFrom(cameraPosition));
+    m_camera.setPosition({ cameraPosition[0], cameraPosition[1],cameraPosition[2] });
 
     m_uniforms.projection = m_overview ? m_camera.getOrthographicMatrix() : m_camera.getPerspectiveMatrix();
     m_uniforms.view = m_overview ? m_view : m_camera.getViewMatrix();

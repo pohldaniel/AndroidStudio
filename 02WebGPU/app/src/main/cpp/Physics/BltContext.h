@@ -1,10 +1,7 @@
 #pragma once
 
 #include <vector>
-
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
-
+#include <type_traits>
 #include <btBulletDynamicsCommon.h>
 #include <BulletCollision/CollisionDispatch/btGhostObject.h>
 #include <BulletDynamics/Character/btKinematicCharacterController.h>
@@ -50,6 +47,8 @@ struct PhysicsRaycastResult {
 	btRigidBody* body;
 };
 
+template <typename T>
+using IsIndexable = std::void_t<decltype(std::declval<const T&>()[0])>;
 struct BltContext {
 
 	enum CollisionTypes {
@@ -108,17 +107,41 @@ struct BltContext {
 	static btTransform BtTransform(const btVector3& origin, const btQuaternion& orientation);
 	static btTransform BtTransform(const btQuaternion& orientation, const btVector3& origin);
 
-	static btTransform BtTransform(const glm::vec3& origin);
-	static btTransform BtTransform(const glm::vec3& axis, float degrees);
-	static btTransform BtTransform(const glm::vec3& origin, const glm::vec3& axis, float degrees);
-	static btTransform BtTransform(const glm::vec3& origin, const glm::quat& rotation);
-	static btVector3 VectorFrom(const glm::vec3& vector);
-	static btQuaternion QuaternionFrom(const glm::quat& quaternion);
+	template <typename V, typename = IsIndexable<V>>
+	static btTransform BtTransform(const V& origin) {
+		return btTransform(btQuaternion::getIdentity(), btVector3(origin[0], origin[1], origin[2]));
+	}
 
-	static glm::mat4 MatrixFrom(const btTransform& trans, const btVector3& scale = btVector3(1.0f, 1.0f, 1.0f));
-	static glm::mat4 MatrixTransposeFrom(const btTransform& trans, const btVector3& scale = btVector3(1.0f, 1.0f, 1.0f));
-	static glm::vec3 VectorFrom(const btVector3& vector);
-	static glm::quat QuaternionFrom(const btQuaternion& quaternion);
+	template <typename V, typename = IsIndexable<V>>
+	static btTransform BtTransform(const V& axis, float degrees) {
+		return btTransform(btQuaternion(btVector3(axis[0], axis[1], axis[2]), btRadians(degrees)));
+	}
+
+	template <typename V, typename = IsIndexable<V>>
+	static btTransform BtTransform(const V& origin, const V& axis, float degrees) {
+		return btTransform(
+				btQuaternion(btVector3(axis[0], axis[1], axis[2]), btRadians(degrees)),
+				btVector3(origin[0], origin[1], origin[2])
+		);
+	}
+
+	template <typename V, typename Q, typename = IsIndexable<V>, typename = IsIndexable<Q>>
+	static btTransform BtTransform(const V& origin, const Q& rotation) {
+		return btTransform(
+				btQuaternion(rotation[0], rotation[1], rotation[2], rotation[3]),
+				btVector3(origin[0], origin[1], origin[2])
+		);
+	}
+
+	template <typename V, typename = IsIndexable<V>>
+	static btVector3 VectorFrom(const V& vector) {
+		return btVector3(vector[0], vector[1], vector[2]);
+	}
+
+	template <typename Q, typename = IsIndexable<Q>>
+	static btQuaternion QuaternionFrom(const Q& quaternion) {
+		return btQuaternion(quaternion[0], quaternion[1], quaternion[2], quaternion[3]);
+	}
 
 private:
 

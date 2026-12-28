@@ -9,8 +9,8 @@
 #include "KinematicCharacterController.h"
 #include "Lift.h"
 
-CharacterSkinned::CharacterSkinned(const AnimatedModel& ainamtedModel, const Shape& swordShape, Lift* lift, Camera& camera) :
-	Character(ainamtedModel, lift, camera),
+CharacterSkinned::CharacterSkinned(const AnimatedModel& animatedModel, const Shape& swordShape, Lift* lift, Camera& camera) :
+	Character(animatedModel, lift, camera),
 	m_weaponActionState(Weapon_Invalid),
 	m_comboAnimsIdx(0),
     m_weaponDmgState(WeaponDmg_OFF),

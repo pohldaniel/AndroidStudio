@@ -58,7 +58,7 @@ class CharacterSkinned : public Character {
 
 public:
 
-	CharacterSkinned(const AnimatedModel& ainamtedModel, const Shape& swordShape, Lift* lift, Camera& camera);
+	CharacterSkinned(const AnimatedModel& animatedModel, const Shape& swordShape, Lift* lift, Camera& camera);
 	~CharacterSkinned();
 
 	void update(const float dt) override;
