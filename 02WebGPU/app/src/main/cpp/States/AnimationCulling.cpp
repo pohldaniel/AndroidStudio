@@ -100,6 +100,7 @@ AnimationCulling::~AnimationCulling() {
 
 void AnimationCulling::OnCleanSate() {
     if (m_cleanState) {
+        AnimationManager::Get().clear();
         WgpDebugRenderer::Get().shutDown();
         WorkQueue::Shutdown();
         AnimatedEntity::DestroySkinBuffer();

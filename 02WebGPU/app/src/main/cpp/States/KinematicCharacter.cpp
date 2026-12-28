@@ -232,6 +232,7 @@ KinematicCharacter::~KinematicCharacter() {
 
 void KinematicCharacter::OnCleanSate() {
     if (m_cleanState) {
+        AnimationManager::Get().clear();
         WorkQueue::Shutdown();
         AnimatedEntity::DestroySkinBuffer();
         m_cleanState = false;
@@ -415,7 +416,6 @@ void KinematicCharacter::resize(int deltaW, int deltaH) {
 }
 
 void KinematicCharacter::OnButton(const Event::MouseButtonEvent& event) {
-    AnimationManager::Get().clear();
     wgpCleanState();
     m_isRunning = false;
 
