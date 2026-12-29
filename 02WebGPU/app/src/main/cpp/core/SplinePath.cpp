@@ -200,7 +200,7 @@ void SplinePath::OnRenderDebug(const glm::vec4& color) {
 		glm::vec3 a = spline_.GetPoint(0.0f);
 		for (float f = 0.01f; f <= 1.0f; f = f + 0.01f){
 			glm::vec3 b = spline_.GetPoint(f);
-			WgpDebugRenderer::Get().addLine(a, b, color);
+			wgpDebugRendererAddLine(a, b, color);
 			a = b;
 		}
 	}

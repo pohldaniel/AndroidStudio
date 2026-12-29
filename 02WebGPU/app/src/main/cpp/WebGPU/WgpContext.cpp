@@ -652,8 +652,9 @@ WGPUSampler wgpCreateSamplerExt(const WGPUSamplerDescriptor& samplerDescriptor) 
 }
 
 void wgpShutDown() {
-    if(!wgpContext.instance)
-        return;
+    if (wgpContext.debugRenderer.isInitialized())
+        wgpContext.debugRenderer.shutDown();
+
     wgpContext.clearColor = { 0.2f, 0.2f, 0.2f, 1.0f };
     wgpContext.colorFormat = WGPUTextureFormat::WGPUTextureFormat_RGBA8Unorm;
     wgpContext.depthFormat = WGPUTextureFormat::WGPUTextureFormat_Depth24PlusStencil8;

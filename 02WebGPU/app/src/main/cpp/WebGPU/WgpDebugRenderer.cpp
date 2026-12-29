@@ -2,7 +2,30 @@
 #include <WebGPU/WgpContext.h>
 #include "WgpDebugRenderer.h"
 
-WgpDebugRenderer WgpDebugRenderer::Instance;
+void wgpDebugRendererInit() {
+    wgpContext.debugRenderer.init();
+}
+
+void wgpDebugRendererShutDown() {
+    wgpContext.debugRenderer.shutDown();
+}
+
+void wgpDebugRendererOnDraw(const WGPUCommandEncoder& commandEncoder, const WGPURenderPassDescriptor& renderPassDescriptor) {
+    wgpDebugRendererInit();
+    wgpContext.debugRenderer.OnDraw(commandEncoder, renderPassDescriptor);
+}
+
+void wgpDebugRendererAddLine(const std::array<float, 3>& from, const std::array<float, 3>& to, const std::array<float, 4>& color) {
+    wgpContext.debugRenderer.addLine(from, to, color);
+}
+
+void wgpDebugRendererAddTriangle(const std::array<float, 3>& a, const std::array<float, 3>& b, const std::array<float, 3>& c, const std::array<float, 4>& color) {
+    wgpContext.debugRenderer.addTriangle(a, b, c, color);
+}
+
+void wgpDebugRendererAddCube(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color) {
+    wgpContext.debugRenderer.addCube(min, max, color);
+}
 
 WgpDebugRenderer::WgpDebugRenderer() :
         m_initialized(false),
@@ -285,6 +308,6 @@ float(&WgpDebugRenderer::getViewProjection())[16]{
     return m_viewProjection;
 }
 
-WgpDebugRenderer& WgpDebugRenderer::Get() {
-    return Instance;
+bool WgpDebugRenderer::isInitialized() const {
+    return m_initialized;
 }

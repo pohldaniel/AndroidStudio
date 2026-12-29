@@ -149,7 +149,7 @@ void BltDebugDrawer::OnDraw(const WGPUCommandEncoder& commandEncoder, const WGPU
 }
 
 void BltDebugDrawer::setDebugMode(int debugMode) {
-
+    m_debugMode = debugMode;
 }
 
 int BltDebugDrawer::getDebugMode() const {

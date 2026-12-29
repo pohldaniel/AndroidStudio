@@ -88,8 +88,6 @@ AnimationCulling::AnimationCulling(StateMachine& machine) : State(machine, State
             .bindBuffer(0u, m_uniformBuffer.getBuffer(), sizeof(Uniforms))
             .bindBuffer(1u, AnimatedEntity::GetSkinBuffer().getBuffer(), wgpuBufferGetSize(AnimatedEntity::GetSkinBuffer().getBuffer()))
             .build();
-
-    WgpDebugRenderer::Get().init();
 }
 
 AnimationCulling::~AnimationCulling() {
@@ -101,7 +99,6 @@ AnimationCulling::~AnimationCulling() {
 void AnimationCulling::OnCleanSate() {
     if (m_cleanState) {
         AnimationManager::Get().clear();
-        WgpDebugRenderer::Get().shutDown();
         WorkQueue::Shutdown();
         AnimatedEntity::DestroySkinBuffer();
         m_cleanState = false;
@@ -177,12 +174,13 @@ void AnimationCulling::OnDraw(const WGPUCommandEncoder& commandEncoder, const WG
     if (m_overview)
         m_frustum.OnRender({ 1.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 0.25f });
 
+    if (m_debugTree) {
+        glm::mat4 viewProjection = m_overview ? m_camera.getOrthographicMatrix() * m_view : m_camera.getPerspectiveMatrix() * m_camera.getViewMatrix();
+        const float* src = glm::value_ptr(viewProjection);
+        std::copy(src, src + 16, wgpContext.debugRenderer.getViewProjection());
+        wgpDebugRendererOnDraw(commandEncoder, renderPassDescriptor);
 
-    glm::mat4 viewProjection = m_overview ? m_camera.getOrthographicMatrix() * m_view : m_camera.getPerspectiveMatrix() * m_camera.getViewMatrix();
-    const float* src = glm::value_ptr(viewProjection);
-    std::copy(src, src + 16, WgpDebugRenderer::Get().getViewProjection());
-
-    WgpDebugRenderer::Get().OnDraw(commandEncoder, renderPassDescriptor);
+    }
 }
 
 void AnimationCulling::OnPostDraw() {

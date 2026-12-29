@@ -16,7 +16,7 @@ OctreeNode::~OctreeNode() {
 
 void OctreeNode::OnRenderAABB(const glm::vec4& color) const {
 	const BoundingBox& boundingBox = getWorldBoundingBox();
-	WgpDebugRenderer::Get().addCube(boundingBox.min, boundingBox.max, color);
+	wgpDebugRendererAddCube(boundingBox.min, boundingBox.max, color);
 }
 
 void OctreeNode::removeFromOctree() {
