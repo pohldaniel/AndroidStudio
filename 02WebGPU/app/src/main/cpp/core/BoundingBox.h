@@ -30,9 +30,13 @@ struct BoundingBox {
 	Intersection isInside(const glm::vec3& point) const;
 	void define(const glm::vec3& point);
 
-	void merge(const BoundingBox& box);
 	void merge(const glm::vec3& min, const glm::vec3& max);
+	void merge(const BoundingBox& box);
 	void merge(const glm::vec3& point);
+	void merge(const glm::vec4& point);
+
+	void inflate(float amount);
+	void deflate(float amount);
 
 	glm::vec3 min;
 	glm::vec3 max;

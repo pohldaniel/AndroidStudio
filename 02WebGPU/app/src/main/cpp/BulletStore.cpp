@@ -7,9 +7,9 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/vector_angle.hpp>
 
+#include <core/BoundingBox.h>
 #include <entities/Enemy.h>
 
-#include "AABB.h"
 #include "BulletStore.h"
 
 namespace {
@@ -194,18 +194,18 @@ void BulletStore::update(float deltaTimeSeconds, std::vector<Enemy*>& enemies) {
                         m_offsets[bulletIdx] += delta;
                     }
 
-                    AABB subgroupBoundingBox;
+                    BoundingBox subgroupBoundingBox;
                     if (useAABB) {
                         for (int bulletIdx = bulletsStart; bulletIdx < bulletsEnd; ++bulletIdx) {
-                            subgroupBoundingBox.expandToInclude(m_offsets[bulletIdx]);
+                            subgroupBoundingBox.merge(m_offsets[bulletIdx]);
                         }
-                        subgroupBoundingBox.expandBy(bulletEnemyMaxCollisionDist);
+                        subgroupBoundingBox.inflate(bulletEnemyMaxCollisionDist);
                     }
 
                     for (int i = 0; i < enemies.size(); ++i) {
                         const Enemy* e = enemies.at(i);
                         const glm::vec3& pos = e->getPosition();
-                        if (useAABB && !subgroupBoundingBox.containsPoint(pos[0], pos[1], pos[2])) {
+                        if (useAABB && subgroupBoundingBox.isInside(pos) == BoundingBox::OUTSIDE) {
                             continue;
                         }
                         for (int bulletIdx = bulletsStart; bulletIdx < bulletsEnd; ++bulletIdx) {
