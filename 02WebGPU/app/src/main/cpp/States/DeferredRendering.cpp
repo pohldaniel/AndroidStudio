@@ -2,6 +2,8 @@
 #include <States/Wireframe.h>
 #include <States/ComputeParticleLogo.h>
 
+#include <core/Random.h>
+
 #include "DeferredRendering.h"
 
 DeferredRendering::DeferredRendering(StateMachine& machine) : State(machine, States::DEFERRED_RENDERING) {
@@ -53,14 +55,14 @@ DeferredRendering::DeferredRendering(StateMachine& machine) : State(machine, Sta
         offset = 8u * i;
         // position
         for (uint8_t j = 0; j < 3; j++) {
-            tmp_vec4[j] = randomFloat(0.0f, 1.0f) * extent[j] + light_extent_min[j];
+            tmp_vec4[j] = Random::Range(0.0f, 1.0f) * extent[j] + light_extent_min[j];
         }
         tmp_vec4[3] = 1.0f;
         memcpy(&light_data[offset], &tmp_vec4[0], sizeof(glm::vec4));
         // color
-        tmp_vec4[0] = randomFloat(0.0f, 1.0f) * 2.0f;
-        tmp_vec4[1] = randomFloat(0.0f, 1.0f) * 2.0f;
-        tmp_vec4[2] = randomFloat(0.0f, 1.0f) * 2.0f;
+        tmp_vec4[0] = Random::Range(0.0f, 1.0f) * 2.0f;
+        tmp_vec4[1] = Random::Range(0.0f, 1.0f) * 2.0f;
+        tmp_vec4[2] = Random::Range(0.0f, 1.0f) * 2.0f;
         // radius
         tmp_vec4[3] = 20.0f;
         memcpy(&light_data[offset + 4], &tmp_vec4[0], sizeof(glm::vec4));
@@ -491,10 +493,6 @@ WGPUBindGroup DeferredRendering::createComputeBindGroup() {
     bindGroupDesc.entries = bindGroupEntries.data();
 
     return wgpuDeviceCreateBindGroup(wgpContext.device, &bindGroupDesc);
-}
-
-float DeferredRendering::randomFloat(float min, float max) {
-    return ((max - min) * ((float)rand() / (float)RAND_MAX)) + min;
 }
 
 glm::vec3& DeferredRendering::RotateY(glm::vec3& p, float rad, const glm::vec3& centerOfRotation) {

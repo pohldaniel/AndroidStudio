@@ -2,6 +2,7 @@
 #include <WebGPU/WgpRenderer.h>
 #include <States/DeferredRendering.h>
 #include <States/VolumeRendering.h>
+#include <core/Random.h>
 
 #include "AssetIO.h"
 #include "ComputeParticleLogo.h"
@@ -276,18 +277,10 @@ void ComputeParticleLogo::updateSimulation() {
     particleData.delta_time = 0.04f;
     particleData.brightness_factor = 1.0f;
 
-    particleData.seed.x = randomFloat() * 100.0f;
-    particleData.seed.y = randomFloat() * 100.0f;
-    particleData.seed.z = 1.0f + randomFloat();
-    particleData.seed.w = 1.0f + randomFloat();
+    particleData.seed.x = Random::Value() * 100.0f;
+    particleData.seed.y = Random::Value() * 100.0f;
+    particleData.seed.z = 1.0f + Random::Value();
+    particleData.seed.w = 1.0f + Random::Value();
 
     wgpuQueueWriteBuffer(wgpContext.queue, m_simulationBuffer.getBuffer(), 0u, &particleData, wgpuBufferGetSize(m_simulationBuffer.getBuffer()));
-}
-
-float ComputeParticleLogo::randomFloat(float min, float max){
-    return ((max - min) * ((float)rand() / (float)RAND_MAX)) + min;
-}
-
-float ComputeParticleLogo::randomFloat(){
-    return randomFloat(0.0f, 1.0f);
 }

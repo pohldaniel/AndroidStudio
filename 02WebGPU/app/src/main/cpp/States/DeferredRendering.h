@@ -44,8 +44,6 @@ private:
     WGPUBindGroup createLightBindGroup();
     WGPUBindGroup createComputeBindGroup();
 
-    float randomFloat(float min, float max);
-
     bool m_debug = false;
     int m_numLights = 256;
 
