@@ -74,26 +74,6 @@ public:
     void addLine(const std::array<float, 3>& from, const std::array<float, 3>& to, const std::array<float, 4>& color);
     void addTriangle(const std::array<float, 3>& a, const std::array<float, 3>& b, const std::array<float, 3>& c, const std::array<float, 4>& color);
 
-    /*template <typename V, typename = IsVec3Like<V>>
-    void addLine(const V& from, const V& to, const std::array<float, 4>& color) {
-        addLine({from.x, from.y, from.z}, {to.x, to.y, to.z}, color);
-    }
-
-    template <typename V, typename C, typename = IsVec3Like<V>, typename = IsVec4Like<C>>
-    void addLine(const V& from, const V& to, const C& color) {
-        addLine({from.x, from.y, from.z}, {to.x, to.y, to.z}, {color.x, color.y, color.z, color.w});
-    }
-
-    template <typename V, typename = IsVec3Like<V>>
-    void addTriangle(const V& a, const V& b, const V& c, const std::array<float, 4>& color) {
-        addTriangle({a.x, a.y, a.z}, {b.x, b.y, b.z}, {c.x, c.y, c.z}, color);
-    }
-
-    template <typename V, typename C, typename = IsVec3Like<V>, typename = IsVec4Like<C>>
-    void addCube(const V& min, const V& max, const C& color) {
-        addCube({min.x, min.y, min.z}, {max.x, max.y, max.z}, {color.x, color.y, color.z, color.w});
-    }*/
-
 private:
 
     void initPipelines();

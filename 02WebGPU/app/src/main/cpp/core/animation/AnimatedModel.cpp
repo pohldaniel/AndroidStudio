@@ -7,11 +7,13 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-#include "BinaryIO.h"
+#include "../AssimpModel.h"
+#include "../BinaryIO.h"
 
 #include "Bone.h"
 #include "AnimatedModel.h"
 
+#include "AssetIO.h"
 
 AnimatedModel::AnimatedModel() : Animatable() {
 	m_hasTextureCoords = false;
@@ -136,17 +138,24 @@ void AnimatedModel::loadModelUmd2(const std::string& path, short addVirtualRoots
 	mesh->createBones();
 }
 
-void AnimatedModel::loadModelAssimp(const std::string& path, short addVirtualRoots, bool reverseBoneList) {
+void AnimatedModel::loadModelAssimp(const std::string& filename, short addVirtualRoots, bool reverseBoneList) {
+	uint8_t* data; uint32_t size;
+	AssetIO::LoadAsset(filename.c_str(), data, size);
+
+	MemoryIOSystem* memoryIOSystem = new MemoryIOSystem();
+	memoryIOSystem->AddFile(filename, std::vector<char>{data, data + size});
 
 	bool exportTangents = false;
 
 	Assimp::Importer importer;
 	importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
+	importer.SetIOHandler(memoryIOSystem);
 
-	const aiScene* pScene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs);
+	const aiScene* pScene = importer.ReadFile(filename, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs);
 
 	if (!pScene) {
-		std::cout << path << "  " << importer.GetErrorString() << std::endl;
+		std::cout << filename << "  " << importer.GetErrorString() << std::endl;
+		AssetIO::Free(data);
 		return;
 	}
 
@@ -283,6 +292,7 @@ void AnimatedModel::loadModelAssimp(const std::string& path, short addVirtualRoo
 		}
 		mesh->m_drawCount = aiMesh->mNumFaces * 3;		
 	}
+	AssetIO::Free(data);
 }
 
 aiNode* AnimatedModel::searchNode(aiNode* node, std::vector<std::string>& boneList) {

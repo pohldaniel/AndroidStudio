@@ -113,8 +113,6 @@ void Frustum::updateVertices(const glm::mat4& perspective, const glm::mat4& view
 }
 
 void Frustum::OnRender(const glm::vec4& lineColor, const glm::vec4& fillColor) const {
-
-	
 	std::array<float, 4> lCol = {lineColor[0], lineColor[1], lineColor[2], lineColor[3]};
 	std::array<float, 4> fCol = { fillColor[0], fillColor[1], fillColor[2], fillColor[3] };
 
