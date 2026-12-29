@@ -39,8 +39,9 @@ public:
 
     void init();
     float(&getViewProjection())[16];
+    bool isInitialized() const;
 
-    void OnBoundingBox(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color);
+    void addCube(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color);
     void addLine(const std::array<float, 3>& from, const std::array<float, 3>& to, const std::array<float, 4>& color);
     void addTriangle(const std::array<float, 3>& a, const std::array<float, 3>& b, const std::array<float, 3>& c, const std::array<float, 4>& color);
 
@@ -60,8 +61,8 @@ public:
     }
 
     template <typename V, typename C, typename = IsVec3Like<V>, typename = IsVec4Like<C>>
-    void OnBoundingBox(const V& min, const V& max, const C& color) {
-        OnBoundingBox({min.x, min.y, min.z}, {max.x, max.y, max.z}, {color.x, color.y, color.z, color.w});
+    void addCube(const V& min, const V& max, const C& color) {
+        addCube({min.x, min.y, min.z}, {max.x, max.y, max.z}, {color.x, color.y, color.z, color.w});
     }
 
     static WgpDebugRenderer& Get();
@@ -69,16 +70,18 @@ public:
 private:
 
     void initPipelines();
-    
+
+    bool m_initialized;
+
     std::vector<DebugVertex> m_lineVertices;
     std::vector<DebugVertex> m_triangleVertices;
 
-    WGPURenderPipeline m_linePipeline = nullptr;
-    WGPURenderPipeline m_trianglePipeline = nullptr;
-    WGPUBindGroup m_bindGroup = nullptr;
-    WGPUBuffer m_lineBuffer = nullptr;
-    WGPUBuffer m_triangleBuffer = nullptr;
-    WGPUBuffer m_unifromBuffer = nullptr;
+    WGPURenderPipeline m_linePipeline;
+    WGPURenderPipeline m_trianglePipeline;
+    WGPUBindGroup m_bindGroup;
+    WGPUBuffer m_lineBuffer;
+    WGPUBuffer m_triangleBuffer;
+    WGPUBuffer m_uniformBuffer;
     float m_viewProjection[16];
 
     static WgpDebugRenderer Instance;

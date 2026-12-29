@@ -4,7 +4,15 @@
 
 WgpDebugRenderer WgpDebugRenderer::Instance;
 
-WgpDebugRenderer::WgpDebugRenderer() {
+WgpDebugRenderer::WgpDebugRenderer() :
+        m_initialized(false),
+        m_linePipeline(nullptr),
+        m_trianglePipeline(nullptr),
+        m_bindGroup(nullptr),
+        m_lineBuffer(nullptr),
+        m_triangleBuffer(nullptr),
+        m_uniformBuffer(nullptr),
+        m_viewProjection{ 0.0f } {
 
 }
 
@@ -13,11 +21,12 @@ WgpDebugRenderer::~WgpDebugRenderer() {
 }
 
 void WgpDebugRenderer::init() {
-    if (m_trianglePipeline)
+    if (m_initialized)
         return;
 
     initPipelines();
     std::fill(std::begin(m_viewProjection), std::end(m_viewProjection), 0.0f);
+    m_initialized = true;
 }
 
 void WgpDebugRenderer::addLine(const std::array<float, 3>& from, const std::array<float, 3>& to, const std::array<float, 4>& color) {
@@ -31,7 +40,7 @@ void WgpDebugRenderer::addTriangle(const std::array<float, 3>& a, const std::arr
     addLine(c, a, color);
 }
 
-void WgpDebugRenderer::OnBoundingBox(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color) {
+void WgpDebugRenderer::addCube(const std::array<float, 3>& min, const std::array<float, 3>& max, const std::array<float, 4>& color) {
     std::array<float, 3> p000 = { min[0], min[1], min[2] };
     std::array<float, 3> p100 = { max[0], min[1], min[2] };
     std::array<float, 3> p010 = { min[0], max[1], min[2] };
@@ -57,7 +66,7 @@ void WgpDebugRenderer::OnBoundingBox(const std::array<float, 3>& min, const std:
 
 void WgpDebugRenderer::OnDraw(const WGPUCommandEncoder& commandEncoder, const WGPURenderPassDescriptor& renderPassDescriptor) {
 
-    wgpuQueueWriteBuffer(wgpContext.queue, m_unifromBuffer, 0u, m_viewProjection, 64u);
+    wgpuQueueWriteBuffer(wgpContext.queue, m_uniformBuffer, 0u, m_viewProjection, 64u);
 
     WGPURenderPassColorAttachment renderPassColorAttachment = renderPassDescriptor.colorAttachments[0];
     renderPassColorAttachment.loadOp = WGPULoadOp::WGPULoadOp_Load;
@@ -96,40 +105,43 @@ void WgpDebugRenderer::OnDraw(const WGPUCommandEncoder& commandEncoder, const WG
 
 void WgpDebugRenderer::shutDown() {
     m_lineVertices.clear();
+    m_lineVertices.shrink_to_fit();
     m_triangleVertices.clear();
+    m_triangleVertices.shrink_to_fit();
 
     if (m_lineBuffer) {
         wgpuBufferDestroy(m_lineBuffer);
         wgpuBufferRelease(m_lineBuffer);
-        m_lineBuffer = NULL;
+        m_lineBuffer = nullptr;
     }
 
     if (m_triangleBuffer) {
         wgpuBufferDestroy(m_triangleBuffer);
         wgpuBufferRelease(m_triangleBuffer);
-        m_triangleBuffer = NULL;
+        m_triangleBuffer = nullptr;
     }
 
-    if (m_unifromBuffer) {
-        wgpuBufferDestroy(m_unifromBuffer);
-        wgpuBufferRelease(m_unifromBuffer);
-        m_unifromBuffer = NULL;
+    if (m_uniformBuffer) {
+        wgpuBufferDestroy(m_uniformBuffer);
+        wgpuBufferRelease(m_uniformBuffer);
+        m_uniformBuffer = nullptr;
     }
 
     if (m_bindGroup) {
         wgpuBindGroupRelease(m_bindGroup);
-        m_bindGroup = NULL;
+        m_bindGroup = nullptr;
     }
 
     if (m_linePipeline) {
         wgpuRenderPipelineRelease(m_linePipeline);
-        m_linePipeline = NULL;
+        m_linePipeline = nullptr;
     }
 
     if (m_trianglePipeline) {
         wgpuRenderPipelineRelease(m_trianglePipeline);
-        m_trianglePipeline = NULL;
+        m_trianglePipeline = nullptr;
     }
+    m_initialized = false;
 }
 
 void WgpDebugRenderer::initPipelines() {
@@ -249,11 +261,11 @@ void WgpDebugRenderer::initPipelines() {
     bufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
     bufferDesc.mappedAtCreation = false;
 
-    m_unifromBuffer = wgpuDeviceCreateBuffer(wgpContext.device, &bufferDesc);
+    m_uniformBuffer = wgpuDeviceCreateBuffer(wgpContext.device, &bufferDesc);
 
     std::vector<WGPUBindGroupEntry> bindGroupEntries(1);
     bindGroupEntries[0].binding = 0u;
-    bindGroupEntries[0].buffer = m_unifromBuffer;
+    bindGroupEntries[0].buffer = m_uniformBuffer;
     bindGroupEntries[0].offset = 0u;
     bindGroupEntries[0].size = 16u * sizeof(float);
 

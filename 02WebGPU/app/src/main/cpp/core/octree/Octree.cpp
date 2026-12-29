@@ -46,7 +46,7 @@ void Octant::OnRenderAABB(const glm::vec4& color) const {
         return;
 
     const BoundingBox& box = getCullingBox();
-    WgpDebugRenderer::Get().OnBoundingBox(box.min, box.max, color);
+    WgpDebugRenderer::Get().addCube(box.min, box.max, color);
 }
 
 const BoundingBox& Octant::getCullingBox() const {

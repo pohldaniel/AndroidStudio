@@ -5,9 +5,9 @@
 
 struct BltContext;
 extern "C" {
-    void bltInitDebugDrawWorld();
-    void bltShutDownDebugDrawWorld();
-    void bltDebugDrawWorld(const WGPUCommandEncoder& commandEncoder, const WGPURenderPassDescriptor& renderPassDescriptor);
+    void bltDebugDrawerInit();
+    void bltDebugDrawerShutDown();
+    void bltDebugDrawerOnDraw(const WGPUCommandEncoder& commandEncoder, const WGPURenderPassDescriptor& renderPassDescriptor);
 }
 
 class BltDebugDrawer : public btIDebugDraw {
@@ -58,6 +58,6 @@ private:
     WGPUBindGroup m_bindGroup;
     WGPUBuffer m_lineBuffer;
     WGPUBuffer m_triangleBuffer;
-    WGPUBuffer m_unifromBuffer;
+    WGPUBuffer m_uniformBuffer;
     float m_viewProjection[16];
 };
