@@ -244,7 +244,7 @@ void BltDebugDrawer::initPipelines() {
     vertexBufferLayout.arrayStride = 28u;
     vertexBufferLayout.stepMode = WGPUVertexStepMode::WGPUVertexStepMode_Vertex;
     
-    WGPUShaderModule shaderModule = wgpCreateShaderFromFile("res/shader/physics_debug.wgsl");
+    WGPUShaderModule shaderModule = wgpCreateShaderFromFile("shader/physics_debug.wgsl");
 
     WGPUBindGroupLayoutEntry bindGroupLayoutEntry = {};
     bindGroupLayoutEntry.binding = 0;
