@@ -27,15 +27,15 @@ void wgpDebugRendererAddCube(const std::array<float, 3>& min, const std::array<f
     wgpContext.debugRenderer.addCube(min, max, color);
 }
 
-WgpDebugRenderer::WgpDebugRenderer() :
-        m_initialized(false),
-        m_linePipeline(nullptr),
-        m_trianglePipeline(nullptr),
-        m_bindGroup(nullptr),
-        m_lineBuffer(nullptr),
-        m_triangleBuffer(nullptr),
-        m_uniformBuffer(nullptr),
-        m_viewProjection{ 0.0f } {
+WgpDebugRenderer::WgpDebugRenderer() : 
+    m_initialized(false),
+    m_linePipeline(nullptr),
+    m_trianglePipeline(nullptr),
+    m_bindGroup(nullptr),
+    m_lineBuffer(nullptr),
+    m_triangleBuffer(nullptr),
+    m_uniformBuffer(nullptr),
+    m_viewProjection{ 0.0f } {
 
 }
 
@@ -87,6 +87,57 @@ void WgpDebugRenderer::addCube(const std::array<float, 3>& min, const std::array
     addLine(p001, p011, color);
 }
 
+void WgpDebugRenderer::addSphere(const std::array<float, 3>& center, float radius, const std::array<float, 4>& color) {
+    constexpr float PI_ON_180 = 0.0174532925199432957f;
+
+    auto getPoint = [&](float i, float j) -> std::array<float, 3> {
+        float iRad = i * PI_ON_180;
+        float jRad = j * PI_ON_180;
+        float sinJ = std::sinf(jRad);
+        return {
+            center[0] + radius * std::sinf(iRad) * sinJ,
+            center[1] + radius * std::cosf(jRad),
+            center[2] + radius * std::cosf(iRad) * sinJ
+        };
+    };
+
+    for (float j = 0.0f; j < 180.0f; j += 45.0f) {
+        for (float i = 0.0f; i < 360.0f; i += 45.0f) {
+            std::array<float, 3> p0 = getPoint(i, j);
+            std::array<float, 3> p1 = getPoint(i + 45.0f, j);
+            std::array<float, 3> p2 = getPoint(i, j + 45.0f);
+            std::array<float, 3> p3 = getPoint(i + 45.0f, j + 45.0f);
+
+            addLine(p0, p1, color);
+            addLine(p2, p3, color);
+            addLine(p0, p2, color);
+            addLine(p1, p3, color);
+        }
+    }
+}
+
+void WgpDebugRenderer::addCylinder(const std::array<float, 3>& position, float radius, float height, const std::array<float, 4>& color) {
+    constexpr float PI_ON_180 = 0.0174532925199432957f;
+
+    for (float i = 0.0f; i < 360.0f; i += 45.0f) {
+        const float theta1 = i * PI_ON_180;
+        const float theta2 = (i + 45.0f) * PI_ON_180;
+
+        const float x1 = position[0] + radius * std::sinf(theta1);
+        const float z1 = position[2] + radius * std::cosf(theta1);
+        const float x2 = position[0] + radius * std::sinf(theta2);
+        const float z2 = position[2] + radius * std::cosf(theta2);
+
+        addLine({ x1, position[1], z1 }, { x2, position[1], z2 }, color);
+        addLine({ x1, position[1] + height, z1 }, { x2, position[1] + height, z2 }, color);
+    }
+
+    addLine({ position[0] + radius, position[1], position[2] }, { position[0] + radius, position[1] + height, position[2] }, color);
+    addLine({ position[0] - radius, position[1], position[2] }, { position[0] - radius, position[1] + height, position[2] }, color);
+    addLine({ position[0], position[1], position[2] + radius }, { position[0], position[1] + height, position[2] + radius }, color);
+    addLine({ position[0], position[1], position[2] - radius }, { position[0], position[1] + height, position[2] - radius }, color);
+}
+
 void WgpDebugRenderer::OnDraw(const WGPUCommandEncoder& commandEncoder, const WGPURenderPassDescriptor& renderPassDescriptor) {
 
     wgpuQueueWriteBuffer(wgpContext.queue, m_uniformBuffer, 0u, m_viewProjection, 64u);
@@ -96,6 +147,14 @@ void WgpDebugRenderer::OnDraw(const WGPUCommandEncoder& commandEncoder, const WG
 
     WGPURenderPassDescriptor rndrPssDscrptor = renderPassDescriptor;
     rndrPssDscrptor.colorAttachments = &renderPassColorAttachment;
+
+    WGPURenderPassDepthStencilAttachment depthStencilAttachment = {};
+    if (renderPassDescriptor.depthStencilAttachment != nullptr) {
+        depthStencilAttachment = *renderPassDescriptor.depthStencilAttachment;
+        depthStencilAttachment.depthLoadOp = WGPULoadOp::WGPULoadOp_Load;
+        depthStencilAttachment.depthStoreOp = WGPUStoreOp::WGPUStoreOp_Store;
+        rndrPssDscrptor.depthStencilAttachment = &depthStencilAttachment;
+    }
 
     WGPURenderPassEncoder renderPassEncoder = wgpuCommandEncoderBeginRenderPass(commandEncoder, &rndrPssDscrptor);
 
@@ -199,7 +258,7 @@ void WgpDebugRenderer::initPipelines() {
     vertexBufferLayout.arrayStride = 28u;
     vertexBufferLayout.stepMode = WGPUVertexStepMode::WGPUVertexStepMode_Vertex;
 
-    WGPUShaderModule shaderModule = wgpCreateShaderFromFile("shader/physics_debug.wgsl");
+    WGPUShaderModule shaderModule = wgpCreateShaderFromFile("res/shader/physics_debug.wgsl");
 
     WGPUBindGroupLayoutEntry bindGroupLayoutEntry = {};
     bindGroupLayoutEntry.binding = 0;

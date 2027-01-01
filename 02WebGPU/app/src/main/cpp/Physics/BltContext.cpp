@@ -151,12 +151,30 @@ btCollisionShape* BltContext::createCollisionShape(const std::vector<float>& ver
 	return shape;
 }
 
+btCollisionShape* BltContext::createConvexHullShape(const std::vector<float>& vertices, unsigned int stride, const btVector3& scale) {
+	btConvexHullShape* convexHull = new btConvexHullShape((btScalar*)(&vertices[0]), vertices.size() / stride, stride * sizeof(float));
+	convexHull->setLocalScaling(scale);
+	return convexHull;
+}
+
+btCollisionShape* BltContext::createConvexHullShape(const std::vector<float>& vertices, unsigned int stride, float scale) {
+	return createConvexHullShape(vertices, stride, btVector3(scale, scale, scale));
+}
+
 btCollisionShape* BltContext::createCollisionShape(const Shape* shape, const btVector3& scale) {
 	return createCollisionShape(shape->getVertexBuffer(), shape->getIndexBuffer(), shape->getStride(), scale);
 }
 
 btCollisionShape* BltContext::createCollisionShape(const Shape* shape, float scale) {
 	return createCollisionShape(shape, btVector3(scale, scale, scale));
+}
+
+btCollisionShape* BltContext::createConvexHullShape(const Shape* shape, const btVector3& scale) {
+	return createConvexHullShape(shape->getVertexBuffer(), shape->getStride(), scale);
+}
+
+btCollisionShape* BltContext::createConvexHullShape(const Shape* shape, float scale) {
+	return createConvexHullShape(shape, btVector3(scale, scale, scale));
 }
 
 btCollisionShape* BltContext::createCollisionShape(const Mesh* mesh, const btVector3& scale) {
