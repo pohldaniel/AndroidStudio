@@ -27,6 +27,14 @@ void wgpDebugRendererAddCube(const std::array<float, 3>& min, const std::array<f
     wgpContext.debugRenderer.addCube(min, max, color);
 }
 
+void wgpDebugRendererAddSphere(const std::array<float, 3>& center, float radius, const std::array<float, 4>& color) {
+    wgpContext.debugRenderer.addSphere(center, radius, color);
+}
+
+void wgpDebugRendererAddCylinder(const std::array<float, 3>& position, float radius, float height, const std::array<float, 4>& color) {
+    wgpContext.debugRenderer.addCylinder(position, radius, height, color);
+}
+
 WgpDebugRenderer::WgpDebugRenderer() : 
     m_initialized(false),
     m_linePipeline(nullptr),
